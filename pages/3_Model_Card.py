@@ -1,0 +1,184 @@
+"""Model Card & Limitations — what the system is, how it measured, what failed."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import streamlit as st
+
+from src import config
+from src.evaluation.reporting import VARIANT_LABELS
+from src.ui import load_manifest, load_results_summary, page_header
+
+st.set_page_config(page_title="Model Card & Limitations", page_icon="⚖️", layout="wide")
+
+
+def _corpus_counts() -> dict:
+    import json
+
+    out = {"blocks": 0, "tables": 0, "structured": 0, "baseline": 0, "pages": 0}
+    manifest = load_manifest()
+    for d in manifest.get("documents", []):
+        ex = d.get("extraction") or {}
+        out["blocks"] += ex.get("blocks", 0)
+        out["tables"] += ex.get("tables", 0)
+        out["structured"] += ex.get("chunks_structured", 0)
+        out["baseline"] += ex.get("chunks_baseline", 0)
+        out["pages"] += d.get("pdf_page_count", 0)
+    return out
+
+
+def _metrics_block() -> None:
+    summary = load_results_summary()
+    st.subheader("Measured performance")
+    if not summary:
+        st.warning(
+            "No results found — run `python -m src.evaluation.run_evaluation`. "
+            "This page deliberately shows nothing rather than invented numbers."
+        )
+        return
+    hy = summary.get("hybrid", {})
+    bm = summary.get("bm25", {})
+    dn = summary.get("dense", {})
+
+    st.markdown(
+        f"On the 44-question gold set, the final hybrid system reached "
+        f"**Hit@5 {hy.get('hit5', 0):.3f}**, **overall accuracy "
+        f"{hy.get('accuracy', 0):.3f}**, **correct refusal rate "
+        f"{hy.get('correct_refusal_rate', 0):.3f}** and **false refusal rate "
+        f"{hy.get('false_refusal_rate', 0):.3f}**, against "
+        f"{VARIANT_LABELS['bm25']}: accuracy {bm.get('accuracy', 0):.3f} "
+        f"(false refusal {bm.get('false_refusal_rate', 0):.3f}), and "
+        f"{VARIANT_LABELS['dense']}: accuracy {dn.get('accuracy', 0):.3f} "
+        f"(false refusal {dn.get('false_refusal_rate', 0):.3f})."
+    )
+    st.caption(
+        "These figures are read from `artifacts/results/gold_questions_summary.json`; "
+        "they are measurements, not estimates."
+    )
+
+    rows = [
+        ("Hit@3", "hit3"), ("Hit@5", "hit5"), ("MRR", "mrr"),
+        ("Overall accuracy", "accuracy"),
+        ("Answerable accuracy", "answerable_accuracy"),
+        ("Correct refusal rate", "correct_refusal_rate"),
+        ("False refusal rate", "false_refusal_rate"),
+        ("Citation accuracy", "citation_accuracy"),
+        ("Citation coverage", "citation_coverage"),
+    ]
+    header = "| Metric | " + " | ".join(
+        VARIANT_LABELS[v] for v in ("bm25", "dense", "hybrid") if v in summary
+    ) + " |"
+    sep = "|---" * 4 + "|"
+    lines = [header, sep]
+    for label, key in rows:
+        cells = []
+        for v in ("bm25", "dense", "hybrid"):
+            val = summary.get(v, {}).get(key)
+            cells.append(f"{val:.3f}" if isinstance(val, (int, float)) else "-")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    st.markdown("\n".join(lines))
+
+
+def main() -> None:
+    page_header(
+        "Model Card & Limitations",
+        "Intended use, method, measured results, and an honest account of "
+        "what does not work.",
+    )
+
+    c = _corpus_counts()
+    st.markdown(
+        f"""
+**What Policy Pal is.** A retrieval-augmented question-answering system over
+five official Indian financial-regulator PDFs ({c['pages']:,} pages,
+{c['blocks']:,} text blocks, {c['tables']} extracted tables,
+{c['structured']:,} structure-aware chunks). It answers only from the
+document the user selects, cites the page it took each sentence from, and
+refuses when the document does not contain the answer.
+
+**Intended use.** Exploring and cross-checking published regulation. Not
+legal, investment or compliance advice; the citations are the deliverable,
+not the prose.
+"""
+    )
+
+    st.divider()
+    st.markdown("### Method")
+    st.markdown(
+        """
+- **Ingestion** — PyMuPDF page text plus `find_tables`, with continuation
+  rows merged across page breaks, headers/footers stripped, and a
+  table-of-contents detector so TOC lines never become chunks.
+- **Chunking** — the final system chunks by detected section and keeps table
+  rows whole; both baselines use fixed-size 200-token chunks with overlap.
+- **Retrieval** — per-document BM25 (rank-bm25) and
+  `sentence-transformers/all-MiniLM-L6-v2` cosine, fused with Reciprocal Rank
+  Fusion (k=60). Per-document indexes make isolation structural.
+- **Evidence gate** — a passage must clear lexical, semantic and
+  IDF-weighted term-coverage thresholds before generation runs.
+- **Generation** — with an LLM key, a fixed prompt and structured output;
+  without one, an extractive path that quotes verbatim sentences and never
+  paraphrases. Both go through the same citation verifier.
+- **Citation verification** — the model only ever sees `S1…S8` labels; page
+  numbers and titles are attached afterwards from chunk metadata, and a quote
+  is accepted only if it occurs in the chunk the label points at.
+"""
+    )
+
+    st.divider()
+    _metrics_block()
+
+    st.divider()
+    st.markdown("### What failed / known limitations")
+    st.markdown(
+        """
+1. **Refusal is imperfect in both directions.** The hybrid system still
+   answers some questions the document does not contain (e.g. a GST rate
+   question passes the gate because several of its terms are genuinely rare
+   in that document), and it refuses some answerable questions whose wording
+   differs enough from the document to drop IDF coverage below threshold.
+   See `correct refusal rate` and `false refusal rate` above.
+2. **Table questions remain the hard case.** The table-aware system is far
+   better than both baselines here, but scenario-style tables (multi-column
+   illustrations) are still frequently answered with the table's header or
+   lead-in paragraph instead of the specific cell.
+3. **Citation accuracy is the strictest metric we report.** It scores each
+   emitted citation against the gold page set, so a correct answer that also
+   quotes a neighbouring page is partially penalised. `citation coverage`
+   (at least one correct citation) is the more forgiving companion number.
+4. **Dense-only is over-cautious.** The evidence gate includes an
+   IDF-weighted lexical check, which is required for verifiable citations but
+   structurally disadvantages a purely semantic retriever — that is why the
+   dense baseline shows a much higher false-refusal rate.
+5. **Extractive answers are not fluent summaries.** With no LLM key
+   configured the answer is a short list of verbatim sentences. That is a
+   deliberate trade: no hallucination, less readability.
+6. **No deployment claim.** The app was run locally; no cloud deployment,
+   no human expert review, and no red-team exercise was performed.
+7. **Single-session history.** All commits were made in one working
+   session, so the Git dates do not span the three days the challenge
+   describes. Nothing was backdated.
+"""
+    )
+
+    st.divider()
+    st.markdown("### Reproduce")
+    st.code(
+        "python -m pip install -r requirements.txt\n"
+        "python -m scripts.setup_data\n"
+        "streamlit run app.py",
+        language="bash",
+    )
+    st.markdown(
+        "Regenerate the numbers on this page with "
+        "`python -m src.evaluation.run_evaluation`, and run the tests with "
+        "`python -m pytest tests -q`."
+    )
+
+
+if __name__ == "__main__":
+    main()
