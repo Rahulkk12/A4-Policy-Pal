@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 
 from src.evaluation.reporting import VARIANT_LABELS
-from src.ui import load_manifest, load_results_summary, page_header
+from src.ui import load_holdout_summary, load_manifest, load_results_summary, page_header
 
 st.set_page_config(page_title="Model Card & Limitations", page_icon="⚖️", layout="wide")
 
@@ -79,6 +79,22 @@ def _metrics_block() -> None:
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
     st.markdown("\n".join(lines))
 
+    hold = load_holdout_summary()
+    if hold:
+        h = hold.get("hybrid", {})
+        st.markdown(
+            f"**Held-out check (23 questions, evaluated once after all fixes):** "
+            f"hybrid accuracy **{h.get('accuracy', 0):.3f}**, answerable accuracy "
+            f"**{h.get('answerable_accuracy', 0):.3f}**, false refusal rate "
+            f"**{h.get('false_refusal_rate', 0):.3f}** — versus 0.478 / 0.294 / "
+            f"0.235 before the fix round. The gold set above was used for "
+            f"diagnosis, so its accuracy is in-sample; the held-out number is "
+            f"the honest estimate."
+        )
+        st.caption(
+            "Read from `artifacts/results_holdout/holdout_questions_summary.json`."
+        )
+
 
 def main() -> None:
     page_header(
@@ -133,30 +149,37 @@ not the prose.
     st.markdown("### What failed / known limitations")
     st.markdown(
         """
-1. **Refusal is imperfect in both directions.** The hybrid system still
+1. **Held-out accuracy is 0.739, not the gold set's in-sample 1.000.** The
+   gold set was used to diagnose fixes during development. Of the six held-out
+   failures, two are gate refusals where retrieval already found the answer
+   (the threshold cannot be lowered without losing unanswerable refusals on
+   dev) and four are table questions answered with a header row instead of the
+   specific cell. They were left unfixed on purpose — iterating on them would
+   turn the holdout into a second dev set.
+2. **Refusal is imperfect in both directions.** The hybrid system still
    answers some questions the document does not contain (e.g. a GST rate
    question passes the gate because several of its terms are genuinely rare
    in that document), and it refuses some answerable questions whose wording
-   differs enough from the document to drop IDF coverage below threshold.
-   See `correct refusal rate` and `false refusal rate` above.
-2. **Table questions remain the hard case.** The table-aware system is far
+   differs enough from the document to drop IDF coverage below threshold
+   (held-out false-refusal rate 0.118).
+3. **Table questions remain the hard case.** The table-aware system is far
    better than both baselines here, but scenario-style tables (multi-column
    illustrations) are still frequently answered with the table's header or
    lead-in paragraph instead of the specific cell.
-3. **Citation accuracy is the strictest metric we report.** It scores each
+4. **Citation accuracy is the strictest metric we report.** It scores each
    emitted citation against the gold page set, so a correct answer that also
    quotes a neighbouring page is partially penalised. `citation coverage`
    (at least one correct citation) is the more forgiving companion number.
-4. **Dense-only is over-cautious.** The evidence gate includes an
+5. **Dense-only is over-cautious.** The evidence gate includes an
    IDF-weighted lexical check, which is required for verifiable citations but
    structurally disadvantages a purely semantic retriever — that is why the
    dense baseline shows a much higher false-refusal rate.
-5. **Extractive answers are not fluent summaries.** With no LLM key
+6. **Extractive answers are not fluent summaries.** With no LLM key
    configured the answer is a short list of verbatim sentences. That is a
    deliberate trade: no hallucination, less readability.
-6. **No deployment claim.** The app was run locally; no cloud deployment,
+7. **No deployment claim.** The app was run locally; no cloud deployment,
    no human expert review, and no red-team exercise was performed.
-7. **Single-session history.** All commits were made in one working
+8. **Single-session history.** All commits were made in one working
    session, so the Git dates do not span the three days the challenge
    describes. Nothing was backdated.
 """

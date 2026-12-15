@@ -26,14 +26,19 @@ you read the results.
   continuation-row merging, header/TOC detection, section detection, chunking),
   the retrieval stack, the generation and citation-verification stack, the
   evaluation harness, the Streamlit app and the test suite.
-- **Authored both question datasets.** The 44 gold and 12 development questions
-  were written by the agent by reading the PDFs page by page through its own
-  extraction scripts, and each answer's `expected_pages` was checked against
-  the actual page text at authoring time.
+- **Authored all three question datasets.** The 44 gold and 12 development
+  questions were written by the agent by reading the PDFs page by page through
+  its own extraction scripts, and each answer's `expected_pages` was checked
+  against the actual page text at authoring time. A 23-question **held-out**
+  set was authored and committed first (commit `7f608cb`), before any of the
+  fix work, so it could serve as an unbiased check afterwards.
 - Diagnosed failures by inspecting real outputs, then fixed mechanisms (a
   sentence splitter that shattered PDF line-wraps, a selector that preferred
   section intros, a gate that could not detect "not in this document") and
   re-ran the evaluation.
+- Evaluated the held-out set **once**, after all fixes were in, and reported
+  the result in the README next to the pre-fix baseline — without iterating on
+  its failures.
 - Produced every number in the README by running
   `python -m src.evaluation.run_evaluation`. **No metric was typed by hand.**
 
@@ -64,10 +69,12 @@ you read the results.
    `src/config.py::EVIDENCE_GATE` were selected on the 12-question *development*
    set only, and the README says so — but the agent also ran the gold set
    mid-project, read the failures, and fixed the mechanisms behind them. That is
-   weaker than a strictly held-out protocol. The numbers are real measurements;
-   they are not an unbiased estimate of generalisation.
+   weaker than a strictly held-out protocol. The 1.000 gold accuracy is an
+   in-sample figure. The held-out set (committed before the fixes, evaluated
+   once at the end, 0.739 accuracy) is the honest generalisation estimate —
+   and even it was authored by the same AI, so caveat 1 still applies.
 3. **The test suite proves the code behaves as written, not that it is
-   correct.** 88 tests pass, including an end-to-end check that a question about
+   correct.** 91 tests pass, including an end-to-end check that a question about
    another document is refused. They were written by the same AI that wrote the
    implementation.
 4. **Commit history is single-session.** Everything was committed on
@@ -80,8 +87,10 @@ python -m pip install -r requirements.txt
 python -m scripts.setup_data
 python -m pytest tests -q
 python -m src.evaluation.run_evaluation
+python -m src.evaluation.run_evaluation --questions data/holdout_questions.jsonl --out artifacts/results_holdout
 streamlit run app.py
 ```
 
 If you re-run the evaluation you will regenerate the exact figures quoted in
-the README from `artifacts/results/gold_questions_summary.json`.
+the README from `artifacts/results/gold_questions_summary.json` and
+`artifacts/results_holdout/holdout_questions_summary.json`.
