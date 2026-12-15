@@ -30,7 +30,22 @@ from src.retrieval.hybrid_retriever import Evidence, HybridRetriever, RetrievalR
 
 logger = logging.getLogger(__name__)
 
-_SENT_SPLIT = re.compile(r"(?<=[.;:])\s+|\n+")
+_SENT_SPLIT = re.compile(r"(?<=[.;:])\s+")
+_LINE_WRAP = re.compile(r"\s*\n\s*")
+
+
+def _candidate_sentences(text: str) -> List[str]:
+    """Split a chunk into candidate answer sentences.
+
+    PDF text is full of hard line-wraps and newline-separated table rows;
+    splitting on raw newlines would shatter a sentence like "The bank shall
+    also display its\\n\\napproved policy in public domain..." into fragments
+    that no longer contain the answer.  We therefore join line-wraps first
+    (which also keeps every row of a table in one candidate) and only then
+    split on sentence punctuation.
+    """
+    flat = _LINE_WRAP.sub(" ", text)
+    return [s.strip() for s in _SENT_SPLIT.split(flat) if s.strip()]
 
 
 @dataclass
@@ -259,7 +274,7 @@ class AnswerGenerator:
         best: List[tuple] = []
         for ev in evidence:
             text = ev.chunk["text"]
-            for sent in _SENT_SPLIT.split(text):
+            for sent in _candidate_sentences(text):
                 sent = " ".join(sent.split())
                 if len(sent) < 25:
                     continue
