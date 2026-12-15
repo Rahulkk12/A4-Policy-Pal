@@ -14,6 +14,16 @@ from __future__ import annotations
 import re
 from typing import List
 
+# Typographic variants that PDFs produce and users never intend to differ.
+_QUOTES = {
+    "\u2018": "'",  # ‘
+    "\u2019": "'",  # ’
+    "\u201c": '"',  # “
+    "\u201d": '"',  # ”
+    "\u2032": "'",  # ′
+    "\u2033": '"',  # ″
+}
+
 _TOKEN_RE = re.compile(
     r"""
     \d{1,3}(?:,\d{2,3})+(?:\.\d+)?   # comma-grouped amounts: 5,000 / 1,00,000
@@ -42,8 +52,35 @@ _KEEP = {"no", "not", "any", "all", "per", "under", "within", "unless"}
 def normalize_text(text: str) -> str:
     """Lower-case and normalise whitespace/unicode for indexing."""
     text = text.replace("\u20b9", "INR ").replace("$", "USD ")
+    for src, dst in _QUOTES.items():
+        text = text.replace(src, dst)
+    # "2025 – 26" / "2025 — 26" (en/em dash) -> "2025-26" so fiscal-year
+    # tokens match the query form "2025-26".
+    text = re.sub(r"(?<=\d)\s*[\u2013\u2014\u2212]\s*(?=\d)", "-", text)
     text = re.sub(r"\s+", " ", text)
     return text.strip().lower()
+
+
+def light_stem(token: str) -> str:
+    """Conservative plural/suffix normalisation shared by index and query.
+
+    Deliberately timid: only regular English plurals (``societies`` ->
+    ``society``, ``cheques`` -> ``cheque``) and never touches tokens that
+    look like amounts, percentages or regulatory identifiers.  Applied
+    identically at index time and query time so the BM25 index stays
+    consistent.
+    """
+    if len(token) <= 3 or not token.isalpha():
+        return token
+    if token.endswith("ies") and len(token) > 4:
+        return token[:-3] + "y"          # societies -> society
+    if token.endswith(("ches", "shes", "xes", "zes", "sses")):
+        return token[:-2]                # branches -> branch, boxes -> box
+    if token.endswith("ss") or token.endswith("us") or token.endswith("is"):
+        return token                     # address / status / basis: keep
+    if token.endswith("s") and not token.endswith("is"):
+        return token[:-1]                # withdrawals -> withdrawal
+    return token
 
 
 def tokenize(text: str, drop_stopwords: bool = True) -> List[str]:
@@ -56,6 +93,9 @@ def tokenize(text: str, drop_stopwords: bool = True) -> List[str]:
             continue
         if drop_stopwords and tok in _STOPWORDS and tok not in _KEEP:
             continue
+        # Stem only plain words; amounts/dates/identifiers pass through.
+        if tok.isalpha() and len(tok) > 3:
+            tok = light_stem(tok)
         tokens.append(tok)
         # Also emit number units split from words: "2%" -> "2", "percent"
         if tok.endswith("%"):

@@ -53,8 +53,8 @@ STRUCTURED_CHUNK_MAX = 240
 STRUCTURED_CHUNK_OVERLAP = 30
 TABLE_ROWS_PER_GROUP = 8
 
-TOP_K = 12  # candidates kept per retriever before RRF
-EVIDENCE_TOP_K = 8  # chunks handed to the generator
+TOP_K = 24  # candidates kept per retriever before RRF
+EVIDENCE_TOP_K = 12  # chunks handed to the generator
 
 # Evidence gate defaults.
 # These were tuned on the development set (data/dev_questions.jsonl) by
@@ -66,11 +66,14 @@ EVIDENCE_GATE = {
     "min_bm25_hits": 1,
     "min_coverage": 0.35,           # share of question content tokens covered
     "min_matched_tokens": 2,        # (when the question has >= 2 content tokens)
-    "min_idf_coverage": 0.65,       # IDF-weighted share of question terms in
+    "min_idf_coverage": 0.72,       # IDF-weighted share of question terms in
                                     # the evidence; the rare, decisive words
-                                    # dominate.  Dev set separates cleanly:
-                                    # answerable >= 0.837, unanswerable <=
-                                    # 0.501, exceptions 0.000 -> mid-gap 0.65
+                                    # dominate.  Re-tuned on the development
+                                    # set after the retrieval/selector fixes
+                                    # (coverage over the full evidence list):
+                                    # answerable >= 0.734, unanswerable <=
+                                    # 0.701, exceptions <= 0.386 -> clean gap,
+                                    # mid-gap 0.717 -> 0.72
     "min_rrf": 0.020,
     "max_evidence_distance": 0.62,
 }

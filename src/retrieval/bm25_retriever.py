@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 from collections import Counter
 from typing import Dict, List, Optional, Sequence
 
@@ -35,6 +36,8 @@ class BM25Retriever:
         self._index: Dict[str, BM25Okapi] = {}
         self._df: Dict[str, Counter] = {}
         self._n_docs: Dict[str, int] = {}
+        self._corpus_df: Counter = Counter()
+        self._corpus_parts: set = set()
         if chunks is not None:
             self.build(chunks)
 
@@ -54,6 +57,14 @@ class BM25Retriever:
                 df.update(set(tokens))
             self._df[doc_id] = df
             self._n_docs[doc_id] = len(tokenized)
+            self._corpus_df.update(df)
+            # Hyphen/slash parts of compound tokens ("non-convening" ->
+            # "convening") so a question naming the inner word is grounded.
+            for tok in df:
+                for part in re.split(r"[-/\u2010-\u2015]", tok):
+                    part = part.strip()
+                    if len(part) >= 3:
+                        self._corpus_parts.add(part)
         logger.info(
             "BM25 index built for %d documents (%d chunks)",
             len(self._index),
@@ -81,6 +92,37 @@ class BM25Retriever:
             return 1.0
         df = int(self._df.get(document_id, {}).get(token, 0))
         return math.log(1.0 + (n - df + 0.5) / (df + 0.5))
+
+    def in_corpus(self, token: str) -> bool:
+        """True if ``token`` occurs in *any* of the five frozen PDFs.
+
+        Powers the corpus-grounding check of the evidence gate: a content
+        term that appears nowhere in the corpus (``repo``, ``nifty``,
+        ``bitcoin``) cannot be discussed by it, so a question built around
+        such a term is not answerable from this collection.  Tolerant of
+        morphology and compounding without ever matching a *prefix* (``repo``
+        must not match ``report``):
+
+        * hyphenated compounds count through their parts
+          (``fee-related`` -> ``fee`` / ``related``),
+        * corpus compounds expose their inner words
+          (``non-convening`` grounds ``convening``),
+        * ``-ing``/``-ed`` forms count through their stem
+          (``deducting`` -> ``deduct``).
+        """
+        if int(self._corpus_df.get(token, 0)) > 0:
+            return True
+        if token in self._corpus_parts:
+            return True
+        parts = [p for p in re.split(r"[^a-z0-9]+", token) if p]
+        if len(parts) > 1 and any(int(self._corpus_df.get(p, 0)) > 0 for p in parts):
+            return True
+        stems = set()
+        if token.endswith("ing") and len(token) > 5:
+            stems.add(token[:-3])
+        if token.endswith("ed") and len(token) > 4:
+            stems.add(token[:-2])
+        return any(int(self._corpus_df.get(s, 0)) > 0 for s in stems)
 
     def search(
         self,

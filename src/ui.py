@@ -79,6 +79,18 @@ def load_results_summary() -> Optional[Dict]:
 
 
 @st.cache_data
+def load_holdout_summary() -> Optional[Dict]:
+    """Held-out summary, if it has been generated (report-only set)."""
+    import json
+
+    path = config.RESULTS_DIR.parent / "results_holdout" / "holdout_questions_summary.json"
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@st.cache_data
 def load_result_rows(variant: str) -> List[Dict]:
     import json
 

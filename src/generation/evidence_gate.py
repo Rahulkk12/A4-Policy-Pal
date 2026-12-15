@@ -52,6 +52,10 @@ def evaluate(retrieval: RetrievalResult) -> GateDecision:
     failed = diag.get("failed_checks", [])
     if diag.get("matched_tokens", 0) == 0:
         reason = "no_relevant_match"
+    elif "grounded" in failed:
+        # A question term occurs in none of the five PDFs: the corpus
+        # cannot answer it, whatever the retriever found next to it.
+        reason = "term_outside_corpus"
     elif diag.get("coverage", 0) < config.EVIDENCE_GATE["min_coverage"]:
         reason = "low_lexical_coverage"
     elif "rrf" in failed:

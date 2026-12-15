@@ -22,7 +22,10 @@ from src import config
 from src.pipeline import get_pipeline
 
 DEV = "data/dev_questions.jsonl"
-THRESHOLDS = [0.0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.60]
+THRESHOLDS = (
+    [0.0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.60]
+    + [round(0.61 + i * 0.01, 2) for i in range(20)]  # 0.61 .. 0.80
+)
 
 
 def main() -> int:

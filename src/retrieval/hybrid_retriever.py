@@ -24,6 +24,11 @@ CONTENT_STOP = {
     "by", "be", "as", "at", "it", "this", "that", "with", "what", "which",
     "who", "when", "where", "how", "why", "does", "do", "did", "tell", "give",
     "according", "please", "explain",
+    # Scaffolding of definitional questions: "How does X *define* Y?" -
+    # "define" is about the act of asking, not about the document's content,
+    # and its high IDF otherwise drags distinctive-term coverage down.
+    "define", "defines", "defined", "definition", "mean", "means",
+    "happen", "happens",
 }
 
 
@@ -253,6 +258,50 @@ class HybridRetriever:
                         ev.dense_score = h["score"]
                         break
             evidence.append(ev)
+
+        # Definitional re-rank: when the question explicitly asks how the
+        # document *defines* a term, the definition sentence wins even if
+        # BM25/dense ranked the (long, boilerplate-heavy) chunk low.
+        from src.retrieval.definitions import definitional_subject, defines_term
+
+        subject = definitional_subject(query)
+        if subject and evidence:
+            defines = [
+                defines_term(e.chunk.get("text", ""), subject) for e in evidence
+            ]
+            # The definition chunk can sit outside both rankers' top-K (the
+            # sentence is short and boilerplate-heavy), so if no candidate
+            # defines the term, look the definition up directly in the
+            # document and inject it - a definitional question is a promise
+            # that the definition exists in this document.
+            if not any(defines):
+                for chunk in self.bm25.chunks_for(document_id):
+                    if defines_term(chunk.get("text", ""), subject):
+                        injected = Evidence(
+                            chunk=chunk,
+                            fused_rank=len(evidence),
+                            rrf_score=0.0,
+                            bm25_rank=None,
+                            bm25_score=None,
+                            dense_rank=None,
+                            dense_score=None,
+                            source_id="",
+                        )
+                        injected.flags.append("definitional")
+                        evidence.insert(0, injected)
+                        defines.insert(0, True)
+                        break
+            if any(defines):
+                for e, d in zip(evidence, defines):
+                    if d and "definitional" not in e.flags:
+                        e.flags.append("definitional")
+                evidence = (
+                    [e for e, d in zip(evidence, defines) if d]
+                    + [e for e, d in zip(evidence, defines) if not d]
+                )
+                for i, e in enumerate(evidence):
+                    e.fused_rank = i
+                    e.source_id = f"S{i+1}"
         return evidence
 
     # ------------------------------------------------------------------
@@ -282,11 +331,15 @@ class HybridRetriever:
         max_bm25 = max((e.bm25_score or 0.0) for e in evidence)
         max_rrf = max(e.rrf_score for e in evidence)
 
-        # Coverage is measured over the *union* of the top candidates: a
-        # multi-part question may legitimately be answered by several passages.
+        # Coverage is measured over the *union* of the candidates the
+        # generator actually receives (top-EVIDENCE_TOP_K): a multi-part
+        # question may legitimately be answered by several passages, and a
+        # decisive chunk that one ranker loved but the other missed (BM25
+        # rank 0 / dense rank >24 -> fused tail) must still count.
         q_tokens = set(content_tokens(query))
+        window = evidence[: self.evidence_k]
         union: set = set()
-        for e in evidence[:5]:
+        for e in window:
             union |= set(tokenize(e.chunk["text"]))
         matched_set = {t for t in q_tokens if t in union}
         matched = len(matched_set)
@@ -298,7 +351,22 @@ class HybridRetriever:
         )
         idf_cov = idf_coverage(query, matched_set, idf_fn)
         min_hits = 2 if len(q_tokens) >= 2 else (1 if q_tokens else 0)
-        table_evidence = any(e.content_type == "table" for e in evidence[:5])
+        table_evidence = any(e.content_type == "table" for e in window)
+
+        # Corpus grounding: a content term found in none of the five PDFs
+        # cannot be discussed by them (``repo``, ``nifty``, ``bitcoin``).
+        # Measured on dev: every answerable question is grounded, the
+        # off-corpus unanswerables are not; gold shows 0 false refusals.
+        grounded = (
+            all(self.bm25.in_corpus(t) for t in q_tokens)
+            if self.bm25 is not None and q_tokens
+            else True
+        )
+        oov_terms = (
+            sorted(t for t in q_tokens if not self.bm25.in_corpus(t))
+            if self.bm25 is not None
+            else []
+        )
 
         strong_dense = max_dense >= gate["strong_dense_cosine"]
         lexical_strong = matched >= min_hits and coverage >= gate["min_coverage"]
@@ -310,18 +378,24 @@ class HybridRetriever:
             "semantic": strong_dense if mode in ("hybrid", "dense") else False,
             "lexical": lexical_strong,
             "distinctive": distinctive,
+            "grounded": grounded,
             "bm25": max_bm25 > 0 if mode in ("hybrid", "bm25") else True,
             "rrf": max_rrf >= gate["min_rrf"] if mode == "hybrid" else True,
         }
         # Either a strong semantic match or strong lexical coverage is enough;
         # requiring both would refuse every paraphrased question.  The
         # distinctive-term check is ANDed in: without it, an off-topic question
-        # gets answered with merely adjacent prose.
+        # gets answered with merely adjacent prose.  Grounding is ANDed in for
+        # the same reason: no amount of evidence in *other* documents can
+        # answer a question about a term this corpus never mentions.
         sufficient = (checks["semantic"] or checks["lexical"]) and checks["distinctive"]
+        sufficient = sufficient and checks["grounded"]
         if mode == "hybrid":
             sufficient = sufficient and checks["rrf"]
         if mode == "bm25":
-            sufficient = lexical_strong and checks["distinctive"]
+            sufficient = (
+                lexical_strong and checks["distinctive"] and checks["grounded"]
+            )
 
         failed = [k for k, v in checks.items() if not v]
         return {
@@ -335,6 +409,7 @@ class HybridRetriever:
             "idf_coverage": round(idf_cov, 4),
             "matched_tokens": matched,
             "content_tokens": len(q_tokens),
+            "oov_terms": oov_terms,
             "table_evidence": table_evidence,
             "failed_checks": failed,
             "sufficient": bool(sufficient),

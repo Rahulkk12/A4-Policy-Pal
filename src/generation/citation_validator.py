@@ -107,6 +107,26 @@ def support_score(quote: str, answer: str) -> float:
     return len(a & q) / len(a)
 
 
+def _cells_present(needle: str, haystack: str) -> bool:
+    """Table-row fallback: every substantial cell of the quote occurs verbatim.
+
+    The selector rebuilds a row as ``header | cell | cell`` for scoring, but
+    the chunk stores it as markdown lines (``| header |`` / ``|---|`` /
+    ``| cell |``), so the joined form is not a contiguous substring.  The
+    citation is accepted only when *all* substantial cells appear in the
+    source chunk - a fabricated cell fails immediately.
+    """
+    checked = 0
+    for cell in needle.split("|"):
+        cell = normalize_for_match(cell.strip())
+        if len(cell) < 3 or set(cell) <= set("-: "):
+            continue  # separators and trivial fragments
+        if cell not in haystack:
+            return False
+        checked += 1
+    return checked >= 2
+
+
 def validate_citations(
     payload: AnswerPayload,
     evidence: Sequence,
@@ -148,6 +168,8 @@ def validate_citations(
             trimmed = needle.strip(".… ")
             if trimmed and trimmed in haystack:
                 needle = trimmed
+            elif "|" in needle and _cells_present(trimmed or needle, haystack):
+                pass  # table row: all cells verified verbatim above
             else:
                 report.rejected.append(
                     RejectedCitation(cit.source_id, cit.quote, "quote_not_in_source")

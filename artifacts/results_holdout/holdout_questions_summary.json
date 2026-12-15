@@ -1,0 +1,140 @@
+{
+  "hybrid": {
+    "count": 23,
+    "hit3": 0.8235294117647058,
+    "hit5": 0.8235294117647058,
+    "mrr": 0.6750700280112045,
+    "accuracy": 0.7391304347826086,
+    "answerable_accuracy": 0.6470588235294118,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.11764705882352941,
+    "citation_accuracy": 0.45555555555555555,
+    "citation_coverage": 0.7333333333333333,
+    "answered_rate": 0.8823529411764706,
+    "by_type": {
+      "text": {
+        "count": 8,
+        "accuracy": 0.75,
+        "refusal_rate": 0.25,
+        "hit3": 0.625,
+        "hit5": 0.625
+      },
+      "table": {
+        "count": 9,
+        "accuracy": 0.5555555555555556,
+        "refusal_rate": 0.0,
+        "hit3": 1.0,
+        "hit5": 1.0
+      },
+      "unanswerable": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      },
+      "exception": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      }
+    },
+    "variant": "hybrid",
+    "chunk_method": "structured",
+    "wall_time_s": 27.9
+  },
+  "bm25": {
+    "count": 23,
+    "hit3": 0.5294117647058824,
+    "hit5": 0.5294117647058824,
+    "mrr": 0.4215686274509804,
+    "accuracy": 0.5217391304347826,
+    "answerable_accuracy": 0.35294117647058826,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.29411764705882354,
+    "citation_accuracy": 0.13888888888888887,
+    "citation_coverage": 0.25,
+    "answered_rate": 0.7058823529411765,
+    "by_type": {
+      "text": {
+        "count": 8,
+        "accuracy": 0.75,
+        "refusal_rate": 0.25,
+        "hit3": 0.75,
+        "hit5": 0.75
+      },
+      "table": {
+        "count": 9,
+        "accuracy": 0.0,
+        "refusal_rate": 0.3333333333333333,
+        "hit3": 0.3333333333333333,
+        "hit5": 0.3333333333333333
+      },
+      "unanswerable": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      },
+      "exception": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      }
+    },
+    "variant": "bm25",
+    "chunk_method": "baseline",
+    "wall_time_s": 4.3
+  },
+  "dense": {
+    "count": 23,
+    "hit3": 0.4117647058823529,
+    "hit5": 0.47058823529411764,
+    "mrr": 0.399859943977591,
+    "accuracy": 0.4782608695652174,
+    "answerable_accuracy": 0.29411764705882354,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.47058823529411764,
+    "citation_accuracy": 0.2037037037037037,
+    "citation_coverage": 0.3333333333333333,
+    "answered_rate": 0.5294117647058824,
+    "by_type": {
+      "text": {
+        "count": 8,
+        "accuracy": 0.625,
+        "refusal_rate": 0.25,
+        "hit3": 0.75,
+        "hit5": 0.75
+      },
+      "table": {
+        "count": 9,
+        "accuracy": 0.0,
+        "refusal_rate": 0.6666666666666666,
+        "hit3": 0.1111111111111111,
+        "hit5": 0.2222222222222222
+      },
+      "unanswerable": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      },
+      "exception": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      }
+    },
+    "variant": "dense",
+    "chunk_method": "baseline",
+    "wall_time_s": 12.2
+  }
+}
