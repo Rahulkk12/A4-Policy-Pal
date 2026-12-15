@@ -18,7 +18,7 @@ venv/
 .ruff_cache/
 
 # Local scratch / probes (not part of the project)
-scripts/_*.py
+scripts/_[a-z]*.py
 
 # Large transient artifacts
 artifacts/tmp/
