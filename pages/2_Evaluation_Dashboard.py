@@ -13,11 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from src import config
-from src.evaluation.reporting import VARIANT_LABELS, load_summary
+from src.evaluation.reporting import VARIANT_LABELS
 from src.ui import load_result_rows, load_results_summary, page_header
 
 st.set_page_config(page_title="Evaluation Dashboard", page_icon="📊", layout="wide")

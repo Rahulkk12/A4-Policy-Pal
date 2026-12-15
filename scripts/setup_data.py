@@ -41,10 +41,13 @@ def main(argv=None) -> int:
     build_corpus(download=False)
 
     if not args.skip_index:
-        print("==> Step 3/4: building the dense index")
+        print("==> Step 3/4: building the dense indexes")
         from scripts.build_index import build_index
 
-        build_index()
+        # Both indexes are required: hybrid uses the structure-aware chunks,
+        # the two baselines use the fixed-size chunks.
+        build_index(variant="hybrid")
+        build_index(variant="baseline")
     else:
         print("==> Step 3/4: index build skipped")
 

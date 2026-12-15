@@ -24,12 +24,7 @@ from src.generation.llm_provider import (
     LLMProvider,
     get_provider,
 )
-from src.generation.extractive_selector import (
-    build_idf,
-    question_terms,
-    select_sentences,
-    split_candidates as _candidate_sentences,
-)
+from src.generation.extractive_selector import build_idf, question_terms, select_sentences
 from src.generation.output_parser import OutputError, parse_answer
 from src.generation.refusal_handler import build_refusal
 from src.retrieval.hybrid_retriever import Evidence, HybridRetriever, RetrievalResult

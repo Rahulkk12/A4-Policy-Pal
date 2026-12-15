@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "generated_at": "2026-12-15T06:45:09Z",
+  "generated_at": "2026-12-15T11:53:22Z",
   "snapshot_date": "2026-12-15",
   "notes": "All documents are official publications downloaded from the regulator's own website. Raw PDFs are excluded from Git; only this manifest and the processed corpus are committed.",
   "documents": [

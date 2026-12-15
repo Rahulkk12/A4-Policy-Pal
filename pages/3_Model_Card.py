@@ -9,7 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from src import config
 from src.evaluation.reporting import VARIANT_LABELS
 from src.ui import load_manifest, load_results_summary, page_header
 
@@ -17,8 +16,6 @@ st.set_page_config(page_title="Model Card & Limitations", page_icon="⚖️", la
 
 
 def _corpus_counts() -> dict:
-    import json
-
     out = {"blocks": 0, "tables": 0, "structured": 0, "baseline": 0, "pages": 0}
     manifest = load_manifest()
     for d in manifest.get("documents", []):

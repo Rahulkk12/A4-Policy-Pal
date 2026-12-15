@@ -43,7 +43,7 @@
     },
     "variant": "hybrid",
     "chunk_method": "structured",
-    "wall_time_s": 32.2
+    "wall_time_s": 16.3
   },
   "bm25": {
     "count": 44,
@@ -135,6 +135,6 @@
     },
     "variant": "dense",
     "chunk_method": "baseline",
-    "wall_time_s": 13.3
+    "wall_time_s": 9.8
   }
 }
