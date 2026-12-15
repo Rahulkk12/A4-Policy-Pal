@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence
 
 from src.generation.output_parser import AnswerPayload
+from src.utils.page_map import resolve_quote_page
 
 
 def normalize_for_match(text: str) -> str:
@@ -175,18 +176,21 @@ def validate_citations(
                     RejectedCitation(cit.source_id, cit.quote, "quote_not_in_source")
                 )
                 continue
+        # The chunk is labelled with the page it *starts* on and may continue
+        # onto the next one; credit the quote to the page it is actually on.
+        page_number, printed_label = resolve_quote_page(chunk, needle)
         report.verified.append(
             VerifiedCitation(
                 source_id=cit.source_id,
                 quote=cit.quote.strip(),
-                page_number=int(chunk.get("page_number", 0)),
+                page_number=page_number,
                 document_id=chunk.get("document_id", ""),
                 chunk_id=chunk.get("chunk_id", ""),
                 content_type=chunk.get("content_type", "text"),
                 section=chunk.get("section"),
                 clause=chunk.get("clause"),
                 table_id=chunk.get("table_id"),
-                printed_page_label=chunk.get("printed_page_label"),
+                printed_page_label=printed_label,
                 document_title=document_title or _title_for(chunk),
                 document_version=document_version,
                 support_score=support_score(cit.quote, payload.answer),

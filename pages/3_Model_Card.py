@@ -83,7 +83,7 @@ def _metrics_block() -> None:
     if hold:
         h = hold.get("hybrid", {})
         st.markdown(
-            f"**Held-out check (23 questions, evaluated once after all fixes):** "
+            f"**Held-out check (23 questions, evaluated after all fixes):** "
             f"hybrid accuracy **{h.get('accuracy', 0):.3f}**, answerable accuracy "
             f"**{h.get('answerable_accuracy', 0):.3f}**, false refusal rate "
             f"**{h.get('false_refusal_rate', 0):.3f}** — versus 0.478 / 0.294 / "

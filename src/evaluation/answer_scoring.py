@@ -13,7 +13,7 @@ Correctness rules (deliberately simple and auditable):
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Sequence
+from typing import Dict, List, Sequence, Set
 
 _WS = re.compile(r"\s+")
 
@@ -77,13 +77,19 @@ def score_question(record: Dict, result_dict: Dict) -> Dict:
         "expected_answer": record.get("expected_answer", ""),
     }
     if qtype in ("text", "table") and expected_pages:
-        pages = _retrieved_pages(result_dict)
-        row["hit3"] = 1.0 if any(p in expected_pages for p in pages[:3]) else 0.0
-        row["hit5"] = 1.0 if any(p in expected_pages for p in pages[:5]) else 0.0
+        coverage = _retrieved_coverage(result_dict)
+        # A retrieved chunk counts as having surfaced a page when any of the
+        # text it contains sits on that page: chunks are labelled with the
+        # page they start on and routinely continue onto the next, so using
+        # the label alone understated retrieval (see src/utils/page_map.py).
+        row["hit3"] = 1.0 if any(expected_pages & cov for cov in coverage[:3]) else 0.0
+        row["hit5"] = 1.0 if any(expected_pages & cov for cov in coverage[:5]) else 0.0
         row["mrr"] = next(
-            (1.0 / i for i, p in enumerate(pages, start=1) if p in expected_pages), 0.0
+            (1.0 / i for i, cov in enumerate(coverage, start=1)
+             if expected_pages & cov),
+            0.0,
         )
-        row["retrieved_pages"] = pages[:5]
+        row["retrieved_pages"] = _retrieved_pages(result_dict)[:5]
     return row
 
 
@@ -97,3 +103,17 @@ def _retrieved_pages(result_dict: Dict) -> List[int]:
         if page is not None:
             pages.append(int(page))
     return pages
+
+
+def _retrieved_coverage(result_dict: Dict) -> List[Set[int]]:
+    """Page set covered by each retrieved chunk, in rank order."""
+    from src.utils.page_map import pages_covered
+
+    coverage: List[Set[int]] = []
+    for ev in result_dict.get("evidence", []) or []:
+        chunk = ev.get("chunk", {}) if isinstance(ev, dict) else {}
+        if not chunk and isinstance(ev, dict):
+            chunk = ev
+        if chunk:
+            coverage.append(pages_covered(chunk))
+    return coverage

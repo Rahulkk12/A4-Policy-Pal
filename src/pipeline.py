@@ -49,11 +49,22 @@ class Pipeline:
     def chunks_for(self, document_id: str) -> List[Dict]:
         return [c for c in self.chunks if c["document_id"] == document_id]
 
-    def answer(self, question: str, document_id: str) -> AnswerResult:
+    def answer(
+        self,
+        question: str,
+        document_id: str,
+        *,
+        force_extractive: bool = False,
+    ) -> AnswerResult:
         if not self.ready or self.generator is None:
             raise RuntimeError(self.error or "Pipeline is not ready")
         mode = self.variant if self.variant in VARIANTS else "hybrid"
-        return self.generator.answer(question, document_id, retrieval_mode=mode)
+        return self.generator.answer(
+            question,
+            document_id,
+            retrieval_mode=mode,
+            force_extractive=force_extractive,
+        )
 
 
 def _index_path_for(variant: str):
