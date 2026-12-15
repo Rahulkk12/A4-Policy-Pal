@@ -31,6 +31,11 @@ REASON_TEXT = {
         "The retrieved evidence is insufficient to answer this question "
         "reliably."
     ),
+    "prompt_injection": (
+        "This input attempts to override the assistant's instructions rather "
+        "than ask about the document, so it was not processed. Ask a question "
+        "about the selected document instead."
+    ),
     "no_verifiable_citation": (
         "The generated answer could not be traced back to a verifiable "
         "passage in the document, so it was not shown."

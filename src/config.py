@@ -66,6 +66,11 @@ EVIDENCE_GATE = {
     "min_bm25_hits": 1,
     "min_coverage": 0.35,           # share of question content tokens covered
     "min_matched_tokens": 2,        # (when the question has >= 2 content tokens)
+    "min_idf_coverage": 0.65,       # IDF-weighted share of question terms in
+                                    # the evidence; the rare, decisive words
+                                    # dominate.  Dev set separates cleanly:
+                                    # answerable >= 0.837, unanswerable <=
+                                    # 0.501, exceptions 0.000 -> mid-gap 0.65
     "min_rrf": 0.020,
     "max_evidence_distance": 0.62,
 }

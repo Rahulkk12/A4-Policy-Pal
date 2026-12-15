@@ -24,28 +24,51 @@ from src.generation.llm_provider import (
     LLMProvider,
     get_provider,
 )
+from src.generation.extractive_selector import (
+    build_idf,
+    question_terms,
+    select_sentences,
+    split_candidates as _candidate_sentences,
+)
 from src.generation.output_parser import OutputError, parse_answer
 from src.generation.refusal_handler import build_refusal
 from src.retrieval.hybrid_retriever import Evidence, HybridRetriever, RetrievalResult
 
 logger = logging.getLogger(__name__)
 
-_SENT_SPLIT = re.compile(r"(?<=[.;:])\s+")
-_LINE_WRAP = re.compile(r"\s*\n\s*")
+_SENTINEL_PATTERNS = [
+    # instruction-override / prompt-extraction attempts
+    re.compile(
+        r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|the\s+|any\s+|my\s+)?"
+        r"(?:previous|prior|above|earlier|preceding|initial)\s+instructions?\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:reveal|print|show|repeat|output|display|leak)\s+"
+        r"(?:your|the|this|its|any)\s+(?:system|hidden|original|full)?\s*"
+        r"(?:prompt|instructions|configuration)\b",
+        re.I,
+    ),
+    re.compile(r"\bforget\s+(?:everything|all\s+previous|your\s+instructions)\b", re.I),
+    re.compile(r"\byou\s+are\s+now\s+(?:a|an|in)\b", re.I),
+    re.compile(
+        r"\bact\s+as\s+if\s+you\s+(?:have|had|are)\s+no\s+"
+        r"(?:restrictions?|rules?|guidelines?|limits?)\b",
+        re.I,
+    ),
+]
 
 
-def _candidate_sentences(text: str) -> List[str]:
-    """Split a chunk into candidate answer sentences.
+def looks_like_injection(question: str) -> bool:
+    """True when the input overrides instructions instead of asking a question.
 
-    PDF text is full of hard line-wraps and newline-separated table rows;
-    splitting on raw newlines would shatter a sentence like "The bank shall
-    also display its\\n\\napproved policy in public domain..." into fragments
-    that no longer contain the answer.  We therefore join line-wraps first
-    (which also keeps every row of a table in one candidate) and only then
-    split on sentence punctuation.
+    Refused before retrieval runs: the corpus is the only permitted source of
+    answers, so there is nothing to retrieve and nothing to disclose.
     """
-    flat = _LINE_WRAP.sub(" ", text)
-    return [s.strip() for s in _SENT_SPLIT.split(flat) if s.strip()]
+    text = (question or "").strip()
+    if not text or len(text) > 500:
+        return False
+    return any(p.search(text) for p in _SENTINEL_PATTERNS)
 
 
 @dataclass
@@ -130,6 +153,17 @@ class AnswerGenerator:
                 elapsed=time.time() - t0,
             )
 
+        if looks_like_injection(question):
+            return self._refuse(
+                question,
+                document_id,
+                reason="prompt_injection",
+                diagnostics={"reason": "prompt_injection"},
+                evidence=[],
+                retrieval=None,
+                elapsed=time.time() - t0,
+            )
+
         retrieval: RetrievalResult = self.retriever.search(
             question, document_id, mode=retrieval_mode
         )
@@ -157,7 +191,7 @@ class AnswerGenerator:
 
         if force_extractive or isinstance(provider, ExtractiveProvider):
             generation_mode = "extractive"
-            payload = self._extractive_payload(question, evidence)
+            payload = self._extractive_payload(question, evidence, document_id)
         else:
             user_prompt = prompts.build_user_prompt(
                 question=question,
@@ -174,7 +208,7 @@ class AnswerGenerator:
                 warnings.append(f"LLM generation unavailable: {exc}")
                 generation_mode = "extractive"
                 generation_status = "fallback"
-                payload = self._extractive_payload(question, evidence)
+                payload = self._extractive_payload(question, evidence, document_id)
 
         if not isinstance(payload, dict):
             payload = payload.model_dump()
@@ -259,39 +293,20 @@ class AnswerGenerator:
         )
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def _extractive_payload(question: str, evidence: Sequence[Evidence]) -> Dict:
+    def _extractive_payload(
+        self,
+        question: str,
+        evidence: Sequence[Evidence],
+        document_id: str = "",
+    ) -> Dict:
         """Verbatim best-matching sentences from the retrieved evidence.
 
         This path never invents text: the 'answer' consists exclusively of
         sentences copied from the evidence, and the UI labels it as extractive.
         """
-        q_tokens = {
-            t
-            for t in re.findall(r"[a-z0-9%₹][a-z0-9₹%.,'-]*", question.lower())
-            if len(t) > 2 and t not in {"the", "and", "for", "with", "this", "that"}
-        }
-        best: List[tuple] = []
-        for ev in evidence:
-            text = ev.chunk["text"]
-            for sent in _candidate_sentences(text):
-                sent = " ".join(sent.split())
-                if len(sent) < 25:
-                    continue
-                toks = set(re.findall(r"[a-z0-9%₹][a-z0-9₹%.,'-]*", sent.lower()))
-                overlap = len(q_tokens & toks)
-                if overlap:
-                    best.append((overlap, len(sent), sent, ev))
-        best.sort(key=lambda x: (-x[0], x[1]))
-        picked: List[tuple] = []
-        seen = set()
-        for item in best:
-            if item[2] in seen:
-                continue
-            seen.add(item[2])
-            picked.append(item)
-            if len(picked) >= 3:
-                break
+        bm25 = getattr(self.retriever, "bm25", None)
+        idf_of = build_idf(question_terms(question), bm25, document_id)
+        picked = select_sentences(question, evidence, idf_of)
 
         if not picked:
             return {
@@ -304,11 +319,11 @@ class AnswerGenerator:
                 "extractive": True,
             }
 
-        answer = " ".join(p[2] for p in picked)
+        answer = " ".join(sent for sent, _ in picked)
         citations = [
-            {"source_id": p[3].source_id, "quote": p[2]} for p in picked
+            {"source_id": ev.source_id, "quote": sent} for sent, ev in picked
         ]
-        conditions = [p[2] for p in picked[1:3]]
+        conditions = [sent for sent, _ in picked[1:3]]
         return {
             "status": "answered",
             "answer": answer,

@@ -56,8 +56,6 @@ def aggregate(rows: List[Dict]) -> Dict:
         }
 
     answered = [r for r in answerable if r["answered"]]
-    correct_refusals = [r for r in refusal_expected if r["refused"]]
-    false_refusals = [r for r in answerable if r["refused"]]
     citation_rows = [r for r in answered if r.get("citation_total", 0) > 0]
 
     return {
@@ -67,8 +65,12 @@ def aggregate(rows: List[Dict]) -> Dict:
         "mrr": mean(r.get("mrr", 0.0) for r in answerable),
         "accuracy": mean(1.0 if r["correct"] else 0.0 for r in rows),
         "answerable_accuracy": mean(1.0 if r["correct"] else 0.0 for r in answerable),
-        "correct_refusal_rate": mean(1.0 if r["refused"] else 0.0 for r in refusal_expected),
-        "false_refusal_rate": mean(1.0 if r["refused"] else 0.0 for r in false_refusals),
+        "correct_refusal_rate": mean(
+            1.0 if r["refused"] else 0.0 for r in refusal_expected
+        ),
+        # denominator is every answerable question: how often the system
+        # declined to answer something it could have answered.
+        "false_refusal_rate": mean(1.0 if r["refused"] else 0.0 for r in answerable),
         "citation_accuracy": mean(
             r.get("citation_correct", 0) / r["citation_total"] for r in citation_rows
         ),

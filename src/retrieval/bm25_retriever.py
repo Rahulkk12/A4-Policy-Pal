@@ -8,6 +8,8 @@ candidate set.
 from __future__ import annotations
 
 import logging
+import math
+from collections import Counter
 from typing import Dict, List, Optional, Sequence
 
 from rank_bm25 import BM25Okapi
@@ -31,6 +33,8 @@ class BM25Retriever:
         self.b = b
         self._by_doc: Dict[str, List[Dict]] = {}
         self._index: Dict[str, BM25Okapi] = {}
+        self._df: Dict[str, Counter] = {}
+        self._n_docs: Dict[str, int] = {}
         if chunks is not None:
             self.build(chunks)
 
@@ -43,6 +47,13 @@ class BM25Retriever:
             # BM25Okapi requires at least one document.
             if any(tokenized):
                 self._index[doc_id] = BM25Okapi(tokenized, k1=self.k1, b=self.b)
+            # Document frequencies recorded here (rather than read back from
+            # rank_bm25, which does not expose them) for IDF weighting.
+            df: Counter = Counter()
+            for tokens in tokenized:
+                df.update(set(tokens))
+            self._df[doc_id] = df
+            self._n_docs[doc_id] = len(tokenized)
         logger.info(
             "BM25 index built for %d documents (%d chunks)",
             len(self._index),
@@ -57,6 +68,19 @@ class BM25Retriever:
 
     def chunks_for(self, document_id: str) -> List[Dict]:
         return self._by_doc.get(document_id, [])
+
+    def idf(self, token: str, document_id: str) -> float:
+        """BM25 inverse document frequency of ``token`` inside one document.
+
+        Used by the extractive selector to weight rare, distinctive question
+        terms (``benami``, ``withdrawals``) far above ubiquitous ones
+        (``account``, ``bank``).
+        """
+        n = self._n_docs.get(document_id)
+        if not n:
+            return 1.0
+        df = int(self._df.get(document_id, {}).get(token, 0))
+        return math.log(1.0 + (n - df + 0.5) / (df + 0.5))
 
     def search(
         self,

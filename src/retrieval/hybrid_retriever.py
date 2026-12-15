@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, Iterable, List, Optional, Sequence
 
 from src import config
 from src.retrieval.bm25_retriever import BM25Retriever
@@ -87,6 +87,27 @@ def lexical_coverage(query: str, text: str) -> float:
     return hit / len(q)
 
 
+def idf_coverage(
+    query: str, matched: Iterable[str], idf_fn: Optional[Callable[[str], float]]
+) -> float:
+    """IDF-weighted share of the question's terms present in the evidence.
+
+    Plain token coverage treats ``account`` and ``cryptocurrency`` alike, so a
+    question about GST "passes" because the word *rate* shows up.  Weighting by
+    inverse document frequency makes the rare, decisive terms dominate: if the
+    document never mentions the thing that was asked about, coverage collapses
+    even though a dense encoder still finds semantically similar prose.
+    """
+    terms = set(content_tokens(query))
+    if not terms or idf_fn is None:
+        return 1.0 if not terms else 0.0
+    total = sum(idf_fn(t) for t in terms)
+    if total <= 0:
+        return 1.0
+    hit = sum(idf_fn(t) for t in (terms & set(matched)))
+    return hit / total
+
+
 class HybridRetriever:
     def __init__(
         self,
@@ -160,6 +181,7 @@ class HybridRetriever:
                     "max_bm25": 0.0,
                     "max_rrf": 0.0,
                     "coverage": 0.0,
+                    "idf_coverage": 0.0,
                     "matched_tokens": 0,
                     "content_tokens": 0,
                     "table_evidence": False,
@@ -251,6 +273,7 @@ class HybridRetriever:
                 "max_bm25": 0.0,
                 "max_rrf": 0.0,
                 "coverage": 0.0,
+                "idf_coverage": 0.0,
                 "table_evidence": False,
                 "sufficient": False,
                 "reason": "no_candidates",
@@ -265,27 +288,40 @@ class HybridRetriever:
         union: set = set()
         for e in evidence[:5]:
             union |= set(tokenize(e.chunk["text"]))
-        matched = sum(1 for t in q_tokens if t in union)
+        matched_set = {t for t in q_tokens if t in union}
+        matched = len(matched_set)
         coverage = matched / len(q_tokens) if q_tokens else 0.0
+        idf_fn = (
+            (lambda t, _d=document_id: self.bm25.idf(t, _d))
+            if self.bm25 is not None
+            else None
+        )
+        idf_cov = idf_coverage(query, matched_set, idf_fn)
         min_hits = 2 if len(q_tokens) >= 2 else (1 if q_tokens else 0)
         table_evidence = any(e.content_type == "table" for e in evidence[:5])
 
         strong_dense = max_dense >= gate["strong_dense_cosine"]
         lexical_strong = matched >= min_hits and coverage >= gate["min_coverage"]
+        # Necessary for *every* mode: dense similarity alone can never tell
+        # "the document does not contain this" from "similar wording exists".
+        distinctive = idf_cov >= gate["min_idf_coverage"]
 
         checks = {
             "semantic": strong_dense if mode in ("hybrid", "dense") else False,
             "lexical": lexical_strong,
+            "distinctive": distinctive,
             "bm25": max_bm25 > 0 if mode in ("hybrid", "bm25") else True,
             "rrf": max_rrf >= gate["min_rrf"] if mode == "hybrid" else True,
         }
         # Either a strong semantic match or strong lexical coverage is enough;
-        # requiring both would refuse every paraphrased question.
-        sufficient = checks["semantic"] or checks["lexical"]
+        # requiring both would refuse every paraphrased question.  The
+        # distinctive-term check is ANDed in: without it, an off-topic question
+        # gets answered with merely adjacent prose.
+        sufficient = (checks["semantic"] or checks["lexical"]) and checks["distinctive"]
         if mode == "hybrid":
             sufficient = sufficient and checks["rrf"]
         if mode == "bm25":
-            sufficient = lexical_strong
+            sufficient = lexical_strong and checks["distinctive"]
 
         failed = [k for k, v in checks.items() if not v]
         return {
@@ -296,6 +332,7 @@ class HybridRetriever:
             "max_bm25": round(max_bm25, 4),
             "max_rrf": round(max_rrf, 5),
             "coverage": round(coverage, 4),
+            "idf_coverage": round(idf_cov, 4),
             "matched_tokens": matched,
             "content_tokens": len(q_tokens),
             "table_evidence": table_evidence,

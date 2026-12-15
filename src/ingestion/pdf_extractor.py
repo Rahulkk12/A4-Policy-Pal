@@ -157,6 +157,14 @@ def _looks_like_heading(text: str, size: float, body_size: float) -> bool:
         return False
     if is_toc_line(flat):
         return False  # a contents entry is never a section heading
+    if not flat[0].isupper():
+        return False  # headings start capitalised ("section 7 of the ..." is body text)
+    if re.search(r",\s+[a-z]", flat):
+        return False  # mid-sentence continuation (", the bank shall ...")
+    if re.search(r"\b(19|20)\d{2}\b", flat):
+        return False  # sentences quoting an Act/Order with a year
+    if flat.endswith(":-") or flat.endswith(","):
+        return False
     # Primary signal: the heading is set in a larger font than the body text.
     if size >= body_size * 1.18 and len(flat) < 120:
         return True
