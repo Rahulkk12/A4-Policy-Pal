@@ -74,7 +74,7 @@ you read the results.
    once at the end, 0.739 accuracy) is the honest generalisation estimate —
    and even it was authored by the same AI, so caveat 1 still applies.
 3. **The test suite proves the code behaves as written, not that it is
-   correct.** 91 tests pass, including an end-to-end check that a question about
+   correct.** 96 tests pass, including an end-to-end check that a question about
    another document is refused. They were written by the same AI that wrote the
    implementation.
 4. **Commit history is single-session.** Everything was committed on

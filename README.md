@@ -28,14 +28,22 @@ so the app runs immediately after a clone; re-run setup only if you want to
 rebuild from the raw PDFs.
 
 **Optional LLM key** — without one the app uses the extractive fallback (the
-mode every README number was measured in). To enable generation, copy
-`.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` (gitignored)
-and fill in `GEMINI_API_KEY`, or point `OLLAMA_*` at a local Ollama.
+mode every README number was measured in). To enable generation, put your key
+in either place (both are gitignored):
+
+```bash
+copy .env.example .env            # then edit .env → GEMINI_API_KEY=...
+```
+
+or copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`.
+Shell environment variables (`GEMINI_API_KEY`, `GEMINI_MODEL`, `LLM_PROVIDER`,
+`OLLAMA_*`) take precedence over both files, and the local Ollama
+alternative needs no key at all.
 
 **Tests**
 
 ```bash
-python -m pytest tests -q        # 91 passed
+python -m pytest tests -q        # 96 passed
 ```
 
 ---
@@ -220,7 +228,7 @@ src/
   evaluation/               metrics, scoring, runner, reporting
   ui.py                     shared Streamlit rendering
 scripts/                    setup_data, build_corpus, build_index, validate_corpus
-tests/                      91 tests incl. end-to-end AppTest of every screen
+tests/                      96 tests incl. end-to-end AppTest of every screen
 data/                       manifest, gold/dev/holdout sets, processed corpus (raw PDFs ignored)
 artifacts/results/          evaluation output consumed by the dashboard
 artifacts/results_dev/      dev-set run · artifacts/results_holdout/ held-out run

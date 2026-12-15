@@ -36,6 +36,38 @@ for _p in (RAW_DIR, PROCESSED_DIR, RESULTS_DIR, ARTIFACTS_DIR):
 
 
 # --------------------------------------------------------------------------
+# Local .env support (optional, stdlib only — no python-dotenv dependency)
+# --------------------------------------------------------------------------
+def _load_dotenv(path: Path) -> None:
+    """Read ``KEY=VALUE`` lines from a local ``.env`` into ``os.environ``.
+
+    Rules, chosen so behaviour is predictable and safe:
+
+    * an environment variable already set in the shell **always wins** —
+      the file never overrides it;
+    * keys with an empty value are skipped, so a placeholder line like
+      ``GEMINI_API_KEY=`` cannot mask a key configured elsewhere;
+    * the file is gitignored (see ``.gitignore``) and is never logged.
+    """
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip("'\"")
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_dotenv(ROOT / ".env")
+
+
+# --------------------------------------------------------------------------
 # Models / retrieval parameters
 # --------------------------------------------------------------------------
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
