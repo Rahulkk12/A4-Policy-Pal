@@ -1,0 +1,305 @@
+"""Hybrid retrieval: BM25 + dense embeddings fused with Reciprocal Rank Fusion.
+
+The pipeline is strictly document-scoped: every candidate chunk comes from the
+single PDF the user selected.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Sequence
+
+from src import config
+from src.retrieval.bm25_retriever import BM25Retriever
+from src.retrieval.dense_retriever import DenseRetriever
+from src.retrieval.rrf import rrf_fuse
+from src.retrieval.tokenizer import normalize_text, tokenize
+
+logger = logging.getLogger(__name__)
+
+CONTENT_STOP = {
+    "the", "a", "an", "of", "and", "or", "to", "in", "is", "are", "for", "on",
+    "by", "be", "as", "at", "it", "this", "that", "with", "what", "which",
+    "who", "when", "where", "how", "why", "does", "do", "did", "tell", "give",
+    "according", "please", "explain",
+}
+
+
+@dataclass
+class Evidence:
+    chunk: Dict
+    fused_rank: int
+    rrf_score: float
+    bm25_rank: Optional[int] = None
+    bm25_score: Optional[float] = None
+    dense_rank: Optional[int] = None
+    dense_score: Optional[float] = None
+    source_id: str = ""
+    flags: List[str] = field(default_factory=list)
+
+    @property
+    def page_number(self) -> int:
+        return int(self.chunk.get("page_number", 0))
+
+    @property
+    def content_type(self) -> str:
+        return self.chunk.get("content_type", "text")
+
+    def to_dict(self) -> Dict:
+        return {
+            "source_id": self.source_id,
+            "fused_rank": self.fused_rank,
+            "rrf_score": round(self.rrf_score, 6),
+            "bm25_rank": self.bm25_rank,
+            "bm25_score": round(self.bm25_score, 4) if self.bm25_score else None,
+            "dense_rank": self.dense_rank,
+            "dense_score": round(self.dense_score, 4) if self.dense_score else None,
+            "flags": self.flags,
+            "chunk": self.chunk,
+        }
+
+
+@dataclass
+class RetrievalResult:
+    query: str
+    document_id: str
+    evidence: List[Evidence]
+    diagnostics: Dict
+
+    @property
+    def sufficient(self) -> bool:
+        return bool(self.diagnostics.get("sufficient", False))
+
+
+def content_tokens(text: str) -> List[str]:
+    return [t for t in tokenize(text) if t not in CONTENT_STOP]
+
+
+def lexical_coverage(query: str, text: str) -> float:
+    """Fraction of query content tokens appearing in ``text``."""
+    q = content_tokens(query)
+    if not q:
+        return 0.0
+    blob = set(tokenize(text))
+    hit = sum(1 for t in q if t in blob)
+    return hit / len(q)
+
+
+class HybridRetriever:
+    def __init__(
+        self,
+        bm25: Optional[BM25Retriever] = None,
+        dense: Optional[DenseRetriever] = None,
+        top_k: int = config.TOP_K,
+        evidence_k: int = config.EVIDENCE_TOP_K,
+        rrf_k: int = config.RRF_K,
+    ):
+        self.bm25 = bm25
+        self.dense = dense
+        self.top_k = top_k
+        self.evidence_k = evidence_k
+        self.rrf_k = rrf_k
+
+    # ------------------------------------------------------------------
+    def _lex_only(self, query: str, document_id: str) -> List[Evidence]:
+        """Fallback used by the BM25 baseline."""
+        hits = self.bm25.search(query, document_id, self.top_k)
+        out = []
+        for rank, h in enumerate(hits):
+            out.append(
+                Evidence(
+                    chunk=h["chunk"],
+                    fused_rank=rank,
+                    rrf_score=h["score"],
+                    bm25_rank=rank,
+                    bm25_score=h["score"],
+                    source_id=f"S{rank+1}",
+                )
+            )
+        return out
+
+    def _dense_only(self, query: str, document_id: str) -> List[Evidence]:
+        hits = self.dense.search(query, document_id, self.top_k)
+        out = []
+        for rank, h in enumerate(hits):
+            out.append(
+                Evidence(
+                    chunk=h["chunk"],
+                    fused_rank=rank,
+                    rrf_score=h["score"],
+                    dense_rank=rank,
+                    dense_score=h["score"],
+                    source_id=f"S{rank+1}",
+                )
+            )
+        return out
+
+    # ------------------------------------------------------------------
+    def search(
+        self,
+        query: str,
+        document_id: str,
+        mode: str = "hybrid",
+    ) -> RetrievalResult:
+        """Run retrieval.
+
+        ``mode``: ``hybrid`` | ``bm25`` | ``dense``
+        """
+        if not (query or "").strip():
+            return RetrievalResult(
+                query=query,
+                document_id=document_id,
+                evidence=[],
+                diagnostics={
+                    "mode": mode,
+                    "document_id": document_id,
+                    "candidates": 0,
+                    "max_dense": 0.0,
+                    "max_bm25": 0.0,
+                    "max_rrf": 0.0,
+                    "coverage": 0.0,
+                    "matched_tokens": 0,
+                    "content_tokens": 0,
+                    "table_evidence": False,
+                    "failed_checks": ["empty_query"],
+                    "sufficient": False,
+                    "reason": "empty_question",
+                },
+            )
+        if mode == "bm25":
+            evidence = self._lex_only(query, document_id)
+        elif mode == "dense":
+            evidence = self._dense_only(query, document_id)
+        else:
+            evidence = self._hybrid(query, document_id)
+        diagnostics = self._diagnostics(query, document_id, evidence, mode)
+        return RetrievalResult(
+            query=query,
+            document_id=document_id,
+            evidence=evidence,
+            diagnostics=diagnostics,
+        )
+
+    # ------------------------------------------------------------------
+    def _hybrid(self, query: str, document_id: str) -> List[Evidence]:
+        bm25_hits = self.bm25.search(query, document_id, self.top_k)
+        dense_hits = (
+            self.dense.search(query, document_id, self.top_k)
+            if self.dense is not None
+            else []
+        )
+        ranked = {
+            "bm25": [h["chunk"]["chunk_id"] for h in bm25_hits],
+            "dense": [h["chunk"]["chunk_id"] for h in dense_hits],
+        }
+        fused = rrf_fuse(ranked, k=self.rrf_k, top_n=self.evidence_k)
+        by_id = {h["chunk"]["chunk_id"]: h for h in bm25_hits}
+        by_id.update({h["chunk"]["chunk_id"]: h for h in dense_hits})
+
+        evidence: List[Evidence] = []
+        for rank, (cid, score, ranks) in enumerate(fused):
+            hit = by_id.get(cid, {})
+            chunk = hit.get("chunk")
+            if chunk is None:
+                # dense-only hit
+                for h in dense_hits:
+                    if h["chunk"]["chunk_id"] == cid:
+                        chunk = h["chunk"]
+                        break
+            if chunk is None:
+                continue
+            ev = Evidence(
+                chunk=chunk,
+                fused_rank=rank,
+                rrf_score=score,
+                bm25_rank=ranks.get("bm25"),
+                bm25_score=(bm25_hits[by_id[cid]["rank"]]["score"] if False else None),
+                dense_rank=ranks.get("dense"),
+                dense_score=None,
+                source_id=f"S{rank+1}",
+            )
+            if ev.bm25_rank is not None:
+                for h in bm25_hits:
+                    if h["chunk"]["chunk_id"] == cid:
+                        ev.bm25_score = h["score"]
+                        break
+            if ev.dense_rank is not None:
+                for h in dense_hits:
+                    if h["chunk"]["chunk_id"] == cid:
+                        ev.dense_score = h["score"]
+                        break
+            evidence.append(ev)
+        return evidence
+
+    # ------------------------------------------------------------------
+    def _diagnostics(
+        self,
+        query: str,
+        document_id: str,
+        evidence: List[Evidence],
+        mode: str,
+    ) -> Dict:
+        gate = config.EVIDENCE_GATE
+        if not evidence:
+            return {
+                "mode": mode,
+                "document_id": document_id,
+                "candidates": 0,
+                "max_dense": 0.0,
+                "max_bm25": 0.0,
+                "max_rrf": 0.0,
+                "coverage": 0.0,
+                "table_evidence": False,
+                "sufficient": False,
+                "reason": "no_candidates",
+            }
+        max_dense = max((e.dense_score or 0.0) for e in evidence)
+        max_bm25 = max((e.bm25_score or 0.0) for e in evidence)
+        max_rrf = max(e.rrf_score for e in evidence)
+
+        # Coverage is measured over the *union* of the top candidates: a
+        # multi-part question may legitimately be answered by several passages.
+        q_tokens = set(content_tokens(query))
+        union: set = set()
+        for e in evidence[:5]:
+            union |= set(tokenize(e.chunk["text"]))
+        matched = sum(1 for t in q_tokens if t in union)
+        coverage = matched / len(q_tokens) if q_tokens else 0.0
+        min_hits = 2 if len(q_tokens) >= 2 else (1 if q_tokens else 0)
+        table_evidence = any(e.content_type == "table" for e in evidence[:5])
+
+        strong_dense = max_dense >= gate["strong_dense_cosine"]
+        lexical_strong = matched >= min_hits and coverage >= gate["min_coverage"]
+
+        checks = {
+            "semantic": strong_dense if mode in ("hybrid", "dense") else False,
+            "lexical": lexical_strong,
+            "bm25": max_bm25 > 0 if mode in ("hybrid", "bm25") else True,
+            "rrf": max_rrf >= gate["min_rrf"] if mode == "hybrid" else True,
+        }
+        # Either a strong semantic match or strong lexical coverage is enough;
+        # requiring both would refuse every paraphrased question.
+        sufficient = checks["semantic"] or checks["lexical"]
+        if mode == "hybrid":
+            sufficient = sufficient and checks["rrf"]
+        if mode == "bm25":
+            sufficient = lexical_strong
+
+        failed = [k for k, v in checks.items() if not v]
+        return {
+            "mode": mode,
+            "document_id": document_id,
+            "candidates": len(evidence),
+            "max_dense": round(max_dense, 4),
+            "max_bm25": round(max_bm25, 4),
+            "max_rrf": round(max_rrf, 5),
+            "coverage": round(coverage, 4),
+            "matched_tokens": matched,
+            "content_tokens": len(q_tokens),
+            "table_evidence": table_evidence,
+            "failed_checks": failed,
+            "sufficient": bool(sufficient),
+            "reason": "ok" if sufficient else "insufficient_evidence",
+        }
