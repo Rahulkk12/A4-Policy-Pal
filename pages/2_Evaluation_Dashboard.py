@@ -22,7 +22,7 @@ from src.ui import load_result_rows, load_results_summary, page_header
 st.set_page_config(page_title="Evaluation Dashboard", page_icon="📊", layout="wide")
 
 ORDER = ["bm25", "dense", "hybrid"]
-COLORS = {"bm25": "#94a3b8", "dense": "#60a5fa", "hybrid": "#22c55e"}
+COLORS = {"bm25": "#94a3b8", "dense": "#60a5fa", "hybrid": "#c6f432"}
 
 METRIC_ROWS = [
     ("Hit@3", "hit3"),
@@ -36,6 +36,20 @@ METRIC_ROWS = [
     ("Citation coverage", "citation_coverage"),
 ]
 TYPES = ["text", "table", "unanswerable", "exception"]
+
+
+def _dark(fig):
+    """Transparent plot background with light text — Hawthorne dark theme."""
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f2f5f2"),
+        title_font_color="#f2f5f2",
+        legend=dict(bgcolor="rgba(0,0,0,0)"),
+        xaxis=dict(gridcolor="#1e2b22", zerolinecolor="#1e2b22"),
+        yaxis=dict(gridcolor="#1e2b22", zerolinecolor="#1e2b22"),
+    )
+    return fig
 
 
 def _missing() -> None:
@@ -73,7 +87,7 @@ def _overall_chart(summaries: dict) -> None:
         title="Overall metrics (higher is better; false refusal rate is lower-is-better)",
     )
     fig.update_layout(height=460, legend_title_text="")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(_dark(fig), width="stretch")
 
 
 def _by_type_chart(summaries: dict) -> None:
@@ -108,7 +122,7 @@ def _by_type_chart(summaries: dict) -> None:
         text=df["Accuracy"].map(lambda x: f"{x:.2f}"),
     )
     fig.update_layout(height=440, legend_title_text="")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(_dark(fig), width="stretch")
 
 
 def _retrieval_chart(summaries: dict) -> None:
@@ -139,7 +153,7 @@ def _retrieval_chart(summaries: dict) -> None:
         title="Retrieval quality on answerable questions",
     )
     fig.update_layout(height=420, legend_title_text="")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(_dark(fig), width="stretch")
 
 
 def _table(summaries: dict) -> None:
@@ -156,7 +170,7 @@ def _table(summaries: dict) -> None:
             for v in order
         }
     ).T
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width="stretch")
 
 
 def _drilldown() -> None:
@@ -179,12 +193,15 @@ def _drilldown() -> None:
                 "status": r["status"],
                 "gate": r.get("gate_reason", ""),
                 "citations_ok": f"{r.get('citation_correct', 0)}/{r.get('citation_total', 0)}",
-                "hit@3": r.get("hit3", ""),
+                "hit@3": r.get("hit3"),
                 "question": r["question"],
             }
             for r in rows
         ]
     )
+    # hit@3 mixes floats with missing values; a "" fallback made the column
+    # object dtype and crashed Arrow ("Could not convert '' with type str").
+    df["hit@3"] = pd.to_numeric(df["hit@3"], errors="coerce")
     f1, f2, f3 = st.columns(3)
     with f1:
         only = st.selectbox("Show", ["All", "Incorrect only", "Refusals only"])
@@ -200,7 +217,7 @@ def _drilldown() -> None:
         view = view[~view["correct"]]
     elif only == "Refusals only":
         view = view[view["status"] != "answered"]
-    st.dataframe(view, use_container_width=True, height=420, hide_index=True)
+    st.dataframe(view, width="stretch", height=420, hide_index=True)
 
     if only == "Incorrect only" and len(view):
         with st.expander("Wrong answers with the expected answer"):

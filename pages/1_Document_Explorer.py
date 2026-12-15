@@ -91,7 +91,7 @@ def _outline(doc_id: str) -> None:
     st.markdown(f"#### Detected structure ({len(outline)} headings)")
     df = pd.DataFrame(outline)
     df = df.rename(columns={"page_number": "page", "level": "level"})
-    st.dataframe(df, use_container_width=True, height=320, hide_index=True)
+    st.dataframe(df, width="stretch", height=320, hide_index=True)
 
 
 def _tables(doc_id: str) -> None:
@@ -115,7 +115,7 @@ def _tables(doc_id: str) -> None:
     preview = pd.DataFrame(
         [r.get("cells", []) for r in rows[:60]], columns=headers or None
     )
-    st.dataframe(preview, use_container_width=True, height=340)
+    st.dataframe(preview, width="stretch", height=340)
     st.caption(
         f"Pages {t.get('pages')} · extracted with PyMuPDF `find_tables`, "
         "continuation rows merged across page breaks."

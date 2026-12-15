@@ -1,12 +1,17 @@
 # Streamlit configuration for Policy Pal.
 # Secrets live in .streamlit/secrets.toml (gitignored) — never commit keys.
+#
+# Theme follows the Hostinger "Hawthorne" financial template: near-black
+# green-tinted background, lime accent (#c6f432), white headings. The detailed
+# component styling (pill buttons, hero, stats band, nav) lives in
+# src/ui.py::THEME_CSS and is injected on every screen.
 
 [theme]
-base = "light"
-primaryColor = "#15803d"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f1f5f9"
-textColor = "#0f172a"
+base = "dark"
+primaryColor = "#c6f432"
+backgroundColor = "#0a120d"
+secondaryBackgroundColor = "#101a13"
+textColor = "#f2f5f2"
 font = "sans serif"
 
 [server]

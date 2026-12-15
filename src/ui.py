@@ -114,6 +114,325 @@ def document_choices() -> Dict[str, str]:
 
 
 # --------------------------------------------------------------------------
+# Theme — Hostinger "Hawthorne" financial template
+#
+# Near-black green-tinted background, lime accent (#c6f432), white extra-bold
+# headings, pill buttons, a lime stats band.  The base palette lives in
+# ``.streamlit/config.toml``; this block styles the individual components.
+# Injected by ``inject_theme()``, which every screen calls.
+# --------------------------------------------------------------------------
+THEME_CSS = """
+<style>
+:root {
+  --pp-bg: #0a120d;
+  --pp-surface: #101a13;
+  --pp-surface-2: #0e1812;
+  --pp-border: #1e2b22;
+  --pp-field: #24352a;
+  --pp-lime: #c6f432;
+  --pp-lime-soft: rgba(198, 244, 50, 0.12);
+  --pp-text: #f2f5f2;
+  --pp-muted: #8fa197;
+}
+
+/* ---- page chrome ------------------------------------------------------- */
+[data-testid="stAppViewContainer"] { background: var(--pp-bg); }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"] { background: transparent; }
+.main .block-container { padding-top: 1.6rem; max-width: 1200px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--pp-field); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::selection { background: rgba(198, 244, 50, 0.28); }
+
+/* ---- typography -------------------------------------------------------- */
+h1, h2, h3, h4, h5 {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em;
+}
+h1 { font-size: 2.55rem; line-height: 1.12; }
+h2 { font-size: 1.65rem; }
+h3 { font-size: 1.28rem; }
+h4 { font-size: 1.05rem; }
+[data-testid="stMarkdownContainer"] p { line-height: 1.65; }
+strong { color: #ffffff; }
+[data-testid="stCaptionContainer"],
+[data-testid="stCaption"] p,
+p[data-testid="stCaption"] {
+  color: var(--pp-muted);
+  font-size: 0.86rem;
+}
+a,
+[data-testid="stMarkdownContainer"] a,
+[data-testid="stCaptionContainer"] a,
+[data-testid="stSidebar"] a {
+  color: var(--pp-lime) !important;
+}
+a:hover,
+[data-testid="stMarkdownContainer"] a:hover,
+[data-testid="stSidebar"] a:hover {
+  color: #d9ff66 !important;
+}
+blockquote {
+  border-left: 3px solid var(--pp-lime);
+  background: var(--pp-lime-soft);
+  padding: 8px 14px;
+  border-radius: 0 8px 8px 0;
+  color: #dfe7e2;
+}
+code {
+  background: var(--pp-surface-2);
+  color: #d9f77e;
+  border: 1px solid var(--pp-border);
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 0.84em;
+}
+pre code { color: var(--pp-text); background: transparent; border: none; }
+hr, [data-testid="stDivider"] > div { border-color: var(--pp-border); }
+
+/* ---- sidebar ----------------------------------------------------------- */
+[data-testid="stSidebar"] {
+  background: #0b1510;
+  border-right: 1px solid var(--pp-border);
+}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] h4 {
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--pp-lime) !important;
+  margin-bottom: 0.4rem;
+}
+[data-testid="stSidebar"] strong { color: #ffffff; }
+[data-testid="stSidebarNav"] li { border-radius: 10px; }
+[data-testid="stSidebarNav"] li:hover { background: var(--pp-lime-soft); }
+[data-testid="stSidebarNav"] li[aria-current="page"],
+[data-testid="stSidebarNav"] li[aria-selected="true"] {
+  background: var(--pp-lime-soft);
+}
+[data-testid="stSidebarNav"] li[aria-current="page"] a,
+[data-testid="stSidebarNav"] li[aria-selected="true"] a {
+  color: var(--pp-lime) !important;
+  font-weight: 700;
+}
+
+/* ---- widget labels ----------------------------------------------------- */
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+  color: var(--pp-muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---- inputs ------------------------------------------------------------ */
+[data-testid="stTextArea"] textarea,
+[data-testid="stTextInput"] input,
+[data-baseweb="input"] input {
+  background: var(--pp-surface-2) !important;
+  border: 1px solid var(--pp-field) !important;
+  border-radius: 10px !important;
+  color: var(--pp-text) !important;
+}
+[data-testid="stTextArea"] textarea:focus,
+[data-testid="stTextInput"] input:focus,
+[data-baseweb="input"] input:focus {
+  border-color: var(--pp-lime) !important;
+  box-shadow: 0 0 0 2px rgba(198, 244, 50, 0.22) !important;
+}
+textarea::placeholder { color: #62756a !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+  background: var(--pp-surface-2) !important;
+  border-color: var(--pp-field) !important;
+  border-radius: 10px !important;
+}
+[data-testid="stSelectbox"] input { color: var(--pp-text) !important; }
+[data-baseweb="menu"] {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-border);
+  border-radius: 10px;
+}
+[data-baseweb="menu"] [role="option"] { color: var(--pp-text); }
+[data-baseweb="menu"] [role="option"]:hover,
+[data-baseweb="menu"] [role="option"][aria-selected="true"] {
+  background: var(--pp-lime-soft) !important;
+}
+[data-baseweb="tag"] {
+  background: var(--pp-lime-soft) !important;
+  color: var(--pp-lime) !important;
+  border-radius: 999px !important;
+}
+[data-testid="stCheckbox"] span,
+[data-testid="stRadio"] span { color: var(--pp-text); }
+
+/* ---- buttons: pill ----------------------------------------------------- */
+[data-testid="stButton"] button,
+button[kind="secondary"],
+button[kind="primary"] {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  transition: all 0.15s ease;
+  background: transparent !important;
+  border: 1px solid var(--pp-field) !important;
+  color: var(--pp-text) !important;
+}
+[data-testid="stButton"] button:hover {
+  border-color: var(--pp-lime) !important;
+  color: var(--pp-lime) !important;
+  background: var(--pp-lime-soft) !important;
+}
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="baseButton-primary"],
+button[kind="primary"] {
+  background: var(--pp-lime) !important;
+  border-color: var(--pp-lime) !important;
+  color: #0a120d !important;
+}
+[data-testid="stButton"] button[kind="primary"]:hover,
+[data-testid="baseButton-primary"]:hover,
+button[kind="primary"]:hover {
+  background: #d9ff66 !important;
+  border-color: #d9ff66 !important;
+  color: #0a120d !important;
+}
+
+/* ---- alerts ------------------------------------------------------------ */
+[data-testid="stAlert"] { border-radius: 12px; border-width: 1px; }
+[data-testid="stSuccess"] {
+  background: rgba(198, 244, 50, 0.07);
+  border-color: rgba(198, 244, 50, 0.4);
+  color: #e9ffb8;
+}
+[data-testid="stError"] {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
+[data-testid="stInfo"] {
+  background: rgba(96, 165, 250, 0.07);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #dbeafe;
+}
+[data-testid="stWarning"] {
+  background: rgba(250, 204, 21, 0.07);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fef3c7;
+}
+
+/* ---- containers, expanders, tabs -------------------------------------- */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: var(--pp-surface);
+  border-color: var(--pp-border) !important;
+  border-radius: 12px;
+}
+[data-testid="stExpander"] details {
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+}
+[data-testid="stExpander"] summary { font-weight: 700; color: #ffffff; }
+[role="tablist"] { border-bottom: 1px solid var(--pp-border); }
+[role="tab"] { color: var(--pp-muted) !important; font-weight: 600; }
+[role="tab"][aria-selected="true"],
+[role="tab"][aria-selected="true"] span {
+  color: var(--pp-lime) !important;
+}
+
+/* ---- metrics ----------------------------------------------------------- */
+[data-testid="stMetric"] {
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+[data-testid="stMetricLabel"] {
+  color: var(--pp-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+[data-testid="stMetricValue"] { color: var(--pp-lime); font-weight: 800; }
+
+/* ---- dataframes -------------------------------------------------------- */
+[data-testid="stDataFrame"] { border: 1px solid var(--pp-border); border-radius: 10px; }
+
+/* ---- hero (main screen) ------------------------------------------------ */
+.pp-hero { padding: 18px 0 6px; }
+.pp-eyebrow {
+  color: var(--pp-lime);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.pp-hero-title {
+  color: #ffffff;
+  font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+.pp-accent { color: var(--pp-lime); }
+.pp-hero-sub {
+  color: var(--pp-muted);
+  font-size: 1.04rem;
+  line-height: 1.65;
+  max-width: 780px;
+  margin-bottom: 26px;
+}
+.pp-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--pp-lime);
+  border-radius: 16px;
+  padding: 16px 6px;
+  margin-bottom: 10px;
+}
+.pp-stat {
+  flex: 1 1 auto;
+  min-width: 150px;
+  text-align: center;
+  background: transparent !important;
+  border: none !important;
+  padding: 6px 14px;
+  border-right: 1px solid rgba(10, 18, 13, 0.18) !important;
+}
+.pp-stat:last-child { border-right: none !important; }
+.pp-stat-num {
+  display: block;
+  color: #0a120d;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.pp-stat-label {
+  display: block;
+  color: rgba(10, 18, 13, 0.72);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+</style>
+"""
+
+
+def inject_theme() -> None:
+    """Inject the Hawthorne component CSS exactly once per page run."""
+    st.markdown(THEME_CSS, unsafe_allow_html=True)
+
+
+# --------------------------------------------------------------------------
 # Rendering
 # --------------------------------------------------------------------------
 def render_answer(result, spec) -> None:
@@ -254,6 +573,39 @@ def _render_diagnostics(result) -> None:
 
 
 def page_header(title: str, subtitle: str = "") -> None:
+    inject_theme()
     st.title(title)
     if subtitle:
         st.caption(subtitle)
+
+
+def hero(
+    stats: List[tuple],
+    eyebrow: str = "Nexora AI Lab · Round 1",
+    title: str = "",
+    subtitle: str = "",
+) -> None:
+    """Hawthorne-style landing hero: eyebrow, oversized headline with a lime
+    accent, subtitle, and a solid-lime stats band.
+
+    ``stats`` is a list of ``(value, label)`` pairs — callers pass real,
+    computed values only (never placeholders).
+    """
+    inject_theme()
+    parts = [
+        '<div class="pp-hero">',
+        f'<div class="pp-eyebrow">{eyebrow}</div>',
+        f'<div class="pp-hero-title">{title}</div>',
+    ]
+    if subtitle:
+        parts.append(f'<p class="pp-hero-sub">{subtitle}</p>')
+    if stats:
+        parts.append('<div class="pp-hero-stats">')
+        for value, label in stats:
+            parts.append(
+                f'<div class="pp-stat"><span class="pp-stat-num">{value}</span>'
+                f'<span class="pp-stat-label">{label}</span></div>'
+            )
+        parts.append("</div>")
+    parts.append("</div>")
+    st.markdown("\n".join(parts), unsafe_allow_html=True)

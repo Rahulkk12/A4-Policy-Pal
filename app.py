@@ -26,7 +26,8 @@ from src.ui import (
     VARIANT_LABELS,
     cached_pipeline,
     document_choices,
-    page_header,
+    hero,
+    load_manifest,
     render_answer,
 )
 
@@ -78,6 +79,22 @@ def _ask() -> None:
     st.session_state["pending_question"] = st.session_state.get("ask_box", "").strip()
 
 
+def _hero_stats() -> list:
+    """Real counts for the hero stats band (manifest + gold set on disk)."""
+    docs = load_manifest().get("documents", [])
+    pages = sum(d.get("pdf_page_count", 0) for d in docs)
+    gold = 0
+    if config.GOLD_PATH.exists():
+        with open(config.GOLD_PATH, encoding="utf-8") as fh:
+            gold = sum(1 for line in fh if line.strip())
+    return [
+        (str(len(docs)), "Official PDFs"),
+        (f"{pages:,}", "PDF pages"),
+        (str(gold), "Gold questions"),
+        (str(len(VARIANT_LABELS)), "Systems compared"),
+    ]
+
+
 def _use_example() -> None:
     """Fill the question box when an example is picked.
 
@@ -124,11 +141,20 @@ def main() -> None:
             "guessing."
         )
 
-    page_header(
-        "Policy Pal",
-        "Ask a question about the selected regulation. Every sentence in the "
-        "answer is quoted verbatim from a retrieved passage and carries a "
-        "verified page citation.",
+    hero(
+        stats=_hero_stats(),
+        eyebrow="Nexora AI Lab · Round 1",
+        title=(
+            'Ask the <span class="pp-accent">regulation.</span> '
+            "Get the <span class=\"pp-accent\">citation.</span>"
+        ),
+        subtitle=(
+            "Policy Pal answers questions about five official RBI and SEBI PDFs "
+            "— and only from those PDFs. Every sentence in an answer is quoted "
+            "verbatim from a retrieved passage and carries a verified page "
+            "number. If the document does not contain the answer, the system "
+            "refuses instead of guessing."
+        ),
     )
 
     pipe = cached_pipeline(variant)
@@ -160,7 +186,7 @@ def main() -> None:
     )
     cols = st.columns([1, 5])
     with cols[0]:
-        st.button("Ask", on_click=_ask, type="primary", use_container_width=True)
+        st.button("Ask", on_click=_ask, type="primary", width="stretch")
     with cols[1]:
         st.caption("Example questions for this document:")
         st.selectbox(
