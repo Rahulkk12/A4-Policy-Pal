@@ -17,6 +17,11 @@ you read the results.
   produced with the *extractive* generation path, because no LLM API key was
   configured in the environment. The LLM path exists in the code and shares the
   same prompts and citation verifier, but its quality was **not measured**.
+  After the project was finished, a Gemini key was added and the LLM path was
+  smoke-tested on two gold questions (both keyword-correct, `provider=gemini`,
+  `mode=llm`, ~101s per answer). That is a functionality check, **not** an
+  evaluation — no metric in the README comes from it, and timeouts on that
+  connection silently fall back to the extractive path.
 
 ## What the AI did
 
