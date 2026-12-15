@@ -78,6 +78,21 @@ def _ask() -> None:
     st.session_state["pending_question"] = st.session_state.get("ask_box", "").strip()
 
 
+def _use_example() -> None:
+    """Fill the question box when an example is picked.
+
+    Widget callbacks run *before* the script body, so ``ask_box`` is written
+    here, before the text area widget exists in this run.  Writing it in the
+    body instead raised ``StreamlitAPIException: st.session_state.ask_box
+    cannot be modified after the widget with key ask_box is instantiated``.
+    """
+    example = st.session_state.get("example_pick", "")
+    if not example:
+        return
+    st.session_state["ask_box"] = example
+    st.session_state["pending_question"] = example
+
+
 def main() -> None:
     choices = document_choices()
 
@@ -148,16 +163,14 @@ def main() -> None:
         st.button("Ask", on_click=_ask, type="primary", use_container_width=True)
     with cols[1]:
         st.caption("Example questions for this document:")
-        ex = st.selectbox(
+        st.selectbox(
             "examples",
             options=[""] + EXAMPLES.get(doc_id, []),
             label_visibility="collapsed",
             index=0,
+            key="example_pick",
+            on_change=_use_example,
         )
-        if ex:
-            st.session_state["ask_box"] = ex
-            st.session_state["pending_question"] = ex
-            st.rerun()
 
     question = st.session_state.get("pending_question", "").strip()
     if not question:

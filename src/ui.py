@@ -135,11 +135,20 @@ def render_answer(result, spec) -> None:
                 for c in conditions:
                     st.markdown(f"- {c}")
         if payload.get("extractive"):
-            st.caption(
-                "Extractive mode: every sentence above is quoted verbatim from "
-                "the retrieved passages. No language-model API key was "
-                "available, so nothing was paraphrased or invented."
-            )
+            if getattr(result, "generation_status", "") == "fallback":
+                st.caption(
+                    "Extractive mode: every sentence above is quoted verbatim "
+                    "from the retrieved passages. The language-model request "
+                    "failed or timed out, so the answer fell back to quoting "
+                    "instead of paraphrasing — the exact error is reported "
+                    "below."
+                )
+            else:
+                st.caption(
+                    "Extractive mode: every sentence above is quoted verbatim "
+                    "from the retrieved passages. No language-model API key was "
+                    "available, so nothing was paraphrased or invented."
+                )
     else:
         st.info(payload.get("answer", "No answer available."))
 

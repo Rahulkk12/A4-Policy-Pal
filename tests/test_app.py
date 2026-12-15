@@ -63,6 +63,34 @@ def test_app_refuses_other_document(app):
     assert not app.get("success"), "must not answer from the wrong document"
 
 
+def test_example_question_fills_box_without_crashing(app):
+    """Regression: picking an example used to kill the app.
+
+    ``st.session_state['ask_box']`` was written in the script body, i.e.
+    *after* the text-area widget with that key had been instantiated, which
+    raises ``StreamlitAPIException: ... cannot be modified after the widget
+    ... is instantiated``.  The fix moves the write into the selectbox's
+    ``on_change`` callback, which runs before the script body.
+    """
+    marker = "Basic Savings Bank Deposit Account"
+    boxes = [
+        sb for sb in app.selectbox
+        if any(marker in str(opt) for opt in sb.options)
+    ]
+    assert boxes, "example-question selector not found"
+    example = next(
+        str(opt) for opt in boxes[0].options if marker in str(opt)
+    )
+
+    boxes[0].select(example)
+    app.run(timeout=300)
+
+    assert not app.exception, [str(e.value) for e in app.exception]
+    assert app.text_area[0].value == example, (
+        "the picked example must appear in the question box"
+    )
+
+
 @pytest.mark.parametrize(
     "page",
     [
