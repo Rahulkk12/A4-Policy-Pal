@@ -1,0 +1,31 @@
+# Raw source PDFs are downloaded by scripts/download_data.py (never committed)
+data/raw/
+data/raw/*.part
+
+# Secrets - never commit
+.streamlit/secrets.toml
+*.key
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local scratch / probes (not part of the project)
+scripts/_*.py
+
+# Large transient artifacts
+artifacts/tmp/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
