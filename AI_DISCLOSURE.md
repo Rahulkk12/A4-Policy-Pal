@@ -1,0 +1,87 @@
+# AI Use Disclosure
+
+This project was produced with substantial AI assistance. This file states
+plainly what the AI did, what it did not do, and where that should change how
+you read the results.
+
+## Tools
+
+- **AI coding agent** — an LLM agent working in an agentic coding harness
+  (OpenCode, model `mimo-v2.6-flash-free`) wrote essentially all code, tests
+  and documentation in this repository, and ran the commands that produced the
+  data and the numbers.
+- **Open-source libraries, not AI services** — the shipped system uses PyMuPDF,
+  rank-bm25, sentence-transformers (`all-MiniLM-L6-v2`), NumPy, Streamlit and
+  Plotly. No paid API is required to run it.
+- **No LLM was used for the reported answers.** Every metric in the README was
+  produced with the *extractive* generation path, because no LLM API key was
+  configured in the environment. The LLM path exists in the code and shares the
+  same prompts and citation verifier, but its quality was **not measured**.
+
+## What the AI did
+
+- Downloaded and verified the five official PDFs; recorded SHA-256 checksums,
+  page counts and official URLs in `data/manifest.json`.
+- Wrote the ingestion pipeline (text extraction, `find_tables` extraction with
+  continuation-row merging, header/TOC detection, section detection, chunking),
+  the retrieval stack, the generation and citation-verification stack, the
+  evaluation harness, the Streamlit app and the test suite.
+- **Authored both question datasets.** The 44 gold and 12 development questions
+  were written by the agent by reading the PDFs page by page through its own
+  extraction scripts, and each answer's `expected_pages` was checked against
+  the actual page text at authoring time.
+- Diagnosed failures by inspecting real outputs, then fixed mechanisms (a
+  sentence splitter that shattered PDF line-wraps, a selector that preferred
+  section intros, a gate that could not detect "not in this document") and
+  re-ran the evaluation.
+- Produced every number in the README by running
+  `python -m src.evaluation.run_evaluation`. **No metric was typed by hand.**
+
+## What the AI did not do
+
+- **No human review of any kind.** No domain expert checked the gold answers,
+  no second person reviewed the code, and no one proof-read this disclosure
+  before you read it.
+- **No deployment.** The app was run and tested locally only. There is no
+  hosted instance.
+- **No independent verification of the source documents.** Checksums and page
+  counts were verified against the files as downloaded from the regulators'
+  sites, not against a second independent copy.
+- **No adversarial testing** beyond the five injection-style questions in the
+  gold set.
+- **No fine-tuning.** The embedding model is used exactly as released.
+
+## How this should affect your reading of the results
+
+1. **The benchmark is AI-authored.** A model writing the test set for the model
+   being tested can share blind spots: questions may be phrased the way the
+   system already likes to be asked, and the expected answers reflect the
+   agent's reading of the document rather than an independent expert's. The
+   page-level grounding makes accidental fabrication unlikely, but it is not a
+   substitute for human annotation. Treat the numbers as a self-consistent
+   measurement, not as an external benchmark score.
+2. **The gold set was seen during development.** Thresholds in
+   `src/config.py::EVIDENCE_GATE` were selected on the 12-question *development*
+   set only, and the README says so — but the agent also ran the gold set
+   mid-project, read the failures, and fixed the mechanisms behind them. That is
+   weaker than a strictly held-out protocol. The numbers are real measurements;
+   they are not an unbiased estimate of generalisation.
+3. **The test suite proves the code behaves as written, not that it is
+   correct.** 88 tests pass, including an end-to-end check that a question about
+   another document is refused. They were written by the same AI that wrote the
+   implementation.
+4. **Commit history is single-session.** Everything was committed on
+   15 Dec 2026 in one session. Nothing was backdated to look like multi-day work.
+
+## Reproduce it yourself
+
+```bash
+python -m pip install -r requirements.txt
+python -m scripts.setup_data
+python -m pytest tests -q
+python -m src.evaluation.run_evaluation
+streamlit run app.py
+```
+
+If you re-run the evaluation you will regenerate the exact figures quoted in
+the README from `artifacts/results/gold_questions_summary.json`.
