@@ -27,6 +27,11 @@ corpus and builds both dense indexes. The processed corpus is also committed,
 so the app runs immediately after a clone; re-run setup only if you want to
 rebuild from the raw PDFs.
 
+**Optional LLM key** — without one the app uses the extractive fallback (the
+mode every README number was measured in). To enable generation, copy
+`.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` (gitignored)
+and fill in `GEMINI_API_KEY`, or point `OLLAMA_*` at a local Ollama.
+
 **Tests**
 
 ```bash
