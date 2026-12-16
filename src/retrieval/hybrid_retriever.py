@@ -210,6 +210,27 @@ class HybridRetriever:
         )
 
     # ------------------------------------------------------------------
+    @staticmethod
+    def _definition_weights(chunks: Iterable[Dict]) -> Optional[Dict[str, float]]:
+        """RRF multipliers for chunks in a Definitions section (config-gated).
+
+        Returns ``None`` when the boost is disabled so fusion behaves exactly
+        as before (default config; baseline bm25/dense variants never fuse).
+        """
+        boost = config.DEFINITIONAL_SECTION_BOOST
+        if boost == 1.0:
+            return None
+        weights: Dict[str, float] = {}
+        for c in chunks:
+            cid = c.get("chunk_id")
+            if cid is None or cid in weights:
+                continue
+            section = str(c.get("section") or "")
+            weights[cid] = (
+                float(boost) if re.search(r"\bdefin", section, re.I) else 1.0
+            )
+        return weights
+
     def _hybrid(self, query: str, document_id: str) -> List[Evidence]:
         bm25_hits = self.bm25.search(query, document_id, self.top_k)
         dense_hits = (
@@ -221,7 +242,14 @@ class HybridRetriever:
             "bm25": [h["chunk"]["chunk_id"] for h in bm25_hits],
             "dense": [h["chunk"]["chunk_id"] for h in dense_hits],
         }
-        fused = rrf_fuse(ranked, k=self.rrf_k, top_n=self.evidence_k)
+        fused = rrf_fuse(
+            ranked,
+            k=self.rrf_k,
+            top_n=self.evidence_k,
+            weights=self._definition_weights(
+                [h["chunk"] for h in bm25_hits] + [h["chunk"] for h in dense_hits]
+            ),
+        )
         by_id = {h["chunk"]["chunk_id"]: h for h in bm25_hits}
         by_id.update({h["chunk"]["chunk_id"]: h for h in dense_hits})
 
@@ -242,7 +270,7 @@ class HybridRetriever:
                 fused_rank=rank,
                 rrf_score=score,
                 bm25_rank=ranks.get("bm25"),
-                bm25_score=(bm25_hits[by_id[cid]["rank"]]["score"] if False else None),
+                bm25_score=None,  # filled in below when the chunk has a BM25 hit
                 dense_rank=ranks.get("dense"),
                 dense_score=None,
                 source_id=f"S{rank+1}",

@@ -22,12 +22,16 @@ def rrf_fuse(
     ranked_ids: Dict[str, Sequence[str]],
     k: int = DEFAULT_K,
     top_n: int | None = None,
+    weights: Dict[str, float] | None = None,
 ) -> List[Tuple[str, float, Dict[str, int]]]:
     """Fuse several rankings (retriever name -> ordered ids).
 
     Returns ``[(chunk_id, rrf_score, {retriever: 0-based rank}), ...]``
     sorted by descending score, ties broken by best single-retriever rank then
     by chunk id so the output is fully deterministic.
+
+    ``weights`` optionally maps chunk id -> multiplier applied to that
+    chunk's contribution in every ranking it appears in (default 1.0).
     """
     scores: Dict[str, float] = {}
     ranks: Dict[str, Dict[str, int]] = {}
@@ -37,7 +41,8 @@ def rrf_fuse(
             if cid in seen:
                 continue  # a retriever must not double-count the same chunk
             seen.add(cid)
-            scores[cid] = scores.get(cid, 0.0) + 1.0 / (k + position)
+            w = 1.0 if weights is None else weights.get(cid, 1.0)
+            scores[cid] = scores.get(cid, 0.0) + w / (k + position)
             ranks.setdefault(cid, {})[name] = position
 
     ordered = sorted(

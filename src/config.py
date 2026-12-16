@@ -88,6 +88,21 @@ TABLE_ROWS_PER_GROUP = 8
 TOP_K = 24  # candidates kept per retriever before RRF
 EVIDENCE_TOP_K = 12  # chunks handed to the generator
 
+# Definitions-section fusion boost.  Chunks whose section heading contains
+# "Definition(s)" get this multiplier on their RRF contribution in hybrid
+# mode.  Regulatory documents keep their canonical definitions there, and a
+# definitions-style answer (e.g. the OVD definition that answers "what
+# documents ... for an individual") otherwise ranks ~43rd of 240 in both
+# retrievers - outside the evidence window.  Tuned on the development set
+# ONLY by scripts/tune_definitional_boost; 1.0 disables the boost.  The
+# bm25/dense baseline variants never fuse, so they are unaffected.
+# Outcome 2026-12-16: measured 1.0/1.5/2.0/3.0 after the page-furniture
+# re-ingest - no candidate answered the reproduced failure question
+# (purpose condition) and dev MRR degraded, so the shipped value is 1.0
+# (boost disabled); the recall gap it was meant to close is disclosed in
+# README/model card instead of being papered over with a net-harmful knob.
+DEFINITIONAL_SECTION_BOOST = 1.0
+
 # Evidence gate defaults.
 # These were tuned on the development set (data/dev_questions.jsonl) by
 # measuring correct-refusal vs false-refusal trade-offs; they are NOT fitted
