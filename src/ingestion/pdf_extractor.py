@@ -28,9 +28,12 @@ logger = logging.getLogger(__name__)
 
 # Table-of-contents lines: "Chapter IV – Risk Management ......... 23"
 TOC_RE = re.compile(r"[\.\u2026]{3,}\s*\d{0,4}\s*$")
+# Strict form used for lines longer than 160 chars: a leader alone is not
+# enough - the line must end with a printed page number to be a contents
+# entry (body paragraphs ending in "..." are preserved).
+TOC_LEADER_PAGE_RE = re.compile(r"[\.\u2026]{3,}\s*\d{1,4}\s*$")
 
 CLAUSE_RE = re.compile(r"^\s*(\d{1,3}[A-Z]?)(?=\.)\s*")
-SUBCLAUSE_RE = re.compile(r"^\s*\(([a-z]{1,3}|[ivx]{1,4})\)\s*")
 
 
 @dataclass
@@ -140,7 +143,11 @@ def is_toc_line(text: str) -> bool:
     """True for table-of-contents entries (dot leaders + a printed page number)."""
     flat = " ".join(text.split())
     if len(flat) > 160:
-        return False
+        # A long line can still be a contents entry: it must end with a
+        # dot/ellipsis leader AND a printed page number (the strict form of
+        # TOC_RE).  Body paragraphs that merely end in "..." or "......"
+        # carry no trailing number and are preserved.
+        return bool(TOC_LEADER_PAGE_RE.search(flat))
     return bool(TOC_RE.search(flat)) or flat.count(".") >= 8
 
 
@@ -228,10 +235,6 @@ def extract_document_blocks(
                     m = CLAUSE_RE.match(flat)
                     if m:
                         current_clause = m.group(1)
-                    else:
-                        m2 = SUBCLAUSE_RE.match(flat)
-                        if m2 and current_clause:
-                            clause = f"{current_clause}({m2.group(1)})"
                 if toc:
                     ctype = "toc"
                 elif is_heading:

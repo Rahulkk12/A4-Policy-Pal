@@ -103,28 +103,35 @@ def test_table_chunk_covers_only_its_own_page() -> None:
 def test_real_corpus_resolves_definition_to_its_true_page() -> None:
     """Integration: the real 'Debit Hold' definition is on PDF page 12.
 
-    The corpus chunk rbi_kyc_p011_sec_c022 is labelled page 11 but carries
-    the definition block from page 12; a citation of that sentence must be
-    credited to page 12, where PyMuPDF finds it in the raw PDF.
+    The corpus chunk that carries the definition is labelled with its START
+    page (11 or, after re-packing, 12); a citation of that sentence must be
+    credited to page 12, where PyMuPDF finds it in the raw PDF.  The chunk is
+    located by CONTENT, not by id: chunk ids are index-derived and shift when
+    the corpus is re-ingested.
     """
     if not config.BLOCKS_PATH.exists():
         import pytest
 
         pytest.skip("processed corpus not built")
-    target = None
-    with config.CHUNKS_PATH.open(encoding="utf-8") as fh:
-        for line in fh:
-            chunk = json.loads(line)
-            if chunk["chunk_id"] == "rbi_kyc_p011_sec_c022":
-                target = chunk
-                break
-    assert target is not None, "expected chunk missing from corpus"
-    assert target["page_number"] == 11, "precondition: chunk labelled page 11"
 
     from src.generation.citation_validator import normalize_for_match
 
     needle = normalize_for_match(
         "‘Debit Hold’ means not allowing any debit from a bank account"
     )
+    probe = needle[:60]
+    target = None
+    with config.CHUNKS_PATH.open(encoding="utf-8") as fh:
+        for line in fh:
+            chunk = json.loads(line)
+            if probe in normalize_for_match(chunk.get("text", "")):
+                target = chunk
+                break
+    assert target is not None, "expected definition chunk missing from corpus"
+    assert target["page_number"] <= 12, (
+        f"definition chunk must start on/before its content page, "
+        f"got {target['page_number']}"
+    )
+
     page, _ = resolve_quote_page(target, needle)
     assert page == 12, f"definition must be credited to page 12, got {page}"

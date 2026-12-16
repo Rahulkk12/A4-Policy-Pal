@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "generated_at": "2026-12-15T11:53:22Z",
+  "generated_at": "2026-12-16T07:31:25Z",
   "snapshot_date": "2026-12-15",
   "notes": "All documents are official publications downloaded from the regulator's own website. Raw PDFs are excluded from Git; only this manifest and the processed corpus are committed.",
   "documents": [
@@ -22,10 +22,10 @@
         "Header text differs on page 51; original headers preserved."
       ],
       "extraction": {
-        "blocks": 2925,
+        "blocks": 2831,
         "tables": 2,
-        "chunks_baseline": 255,
-        "chunks_structured": 240,
+        "chunks_baseline": 253,
+        "chunks_structured": 239,
         "ocr_pages": []
       },
       "description": "Customer acceptance policy, customer identification, due diligence, beneficial ownership, risk management, record keeping and reporting.",
@@ -57,10 +57,10 @@
         "Header text differs on page 142; original headers preserved."
       ],
       "extraction": {
-        "blocks": 4095,
+        "blocks": 3943,
         "tables": 35,
         "chunks_baseline": 377,
-        "chunks_structured": 408,
+        "chunks_structured": 410,
         "ocr_pages": []
       },
       "description": "Institutional framework, branch customer service, financial inclusion, payments and remittances, deposits and responsible lending conduct.",
@@ -82,7 +82,7 @@
       "size_bytes": 448907,
       "parsing_warnings": [],
       "extraction": {
-        "blocks": 895,
+        "blocks": 870,
         "tables": 1,
         "chunks_baseline": 80,
         "chunks_structured": 82,
@@ -114,9 +114,9 @@
         "Header text differs on page 89; original headers preserved."
       ],
       "extraction": {
-        "blocks": 1996,
+        "blocks": 1895,
         "tables": 21,
-        "chunks_baseline": 163,
+        "chunks_baseline": 160,
         "chunks_structured": 322,
         "ocr_pages": []
       },
@@ -156,10 +156,10 @@
         "Header text differs on page 211; original headers preserved."
       ],
       "extraction": {
-        "blocks": 2242,
+        "blocks": 1951,
         "tables": 143,
-        "chunks_baseline": 627,
-        "chunks_structured": 978,
+        "chunks_baseline": 634,
+        "chunks_structured": 986,
         "ocr_pages": []
       },
       "description": "Listing obligations, corporate disclosures, governance and regulatory reporting requirements for listed entities.",

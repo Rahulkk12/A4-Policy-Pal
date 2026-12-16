@@ -1,11 +1,24 @@
 """Conservative text normalisation.
 
 Design rule: **never delete information just because it looks repetitive.**
-Only running headers/footers are removed, and only when a line is
+Two kinds of removal happen here, both limited to page furniture:
 
-* short (<= 160 characters),
-* located in the top or bottom 10% of the page, and
-* repeated verbatim on at least 30% of the document's pages.
+1. Running headers/footers, removed only when a line is
+
+   * short (<= 160 characters),
+   * located in the top or bottom 10% of the page, and
+   * repeated verbatim on at least 30% of the document's pages.
+
+2. Page numbers as standalone blocks/lines (added after a release audit
+   found them leaking into answers - a stitched answer literally began
+   ``"51 * Not required while opening ..."`` because the printed page
+   number ``51`` sat between the paragraph and its footnote):
+
+   * a line that is exactly ``Page N of M`` (an unambiguous running
+     footer, matched anywhere on the page), and
+   * a line that is exactly a bare number (``1``-``4`` digits) **and**
+     sits in the header/footer band - body text that happens to be a
+     number is never touched.
 
 Everything else - clauses, exceptions, dates, amounts, percentages,
 cross-references and footnotes - is preserved byte-for-byte apart from
@@ -29,6 +42,11 @@ REPEATED_RATIO = 0.30
 MAX_LINE_LEN = 160
 
 _WS_RE = re.compile(r"[ \t\u00a0]+")
+
+# Unambiguous running footers: "Page 7 of 99" as an entire line.
+PAGE_LABEL_RE = re.compile(r"^page\s+\d+\s+of\s+\d+$", re.IGNORECASE)
+# A printed page number standing alone as an entire line/block.
+BARE_PAGE_NUMBER_RE = re.compile(r"^\d{1,4}$")
 
 
 def normalize_space(text: str) -> str:
@@ -73,28 +91,55 @@ def find_repeated_header_footer_lines(
     return removed, notes
 
 
-def clean_blocks(blocks: Sequence[Block], page_height: float = PAGE_HEIGHT) -> List[Block]:
-    """Strip running headers/footers and normalise whitespace in place-copy."""
-    removed, _ = find_repeated_header_footer_lines(blocks, page_height)
-    if not removed:
-        out = []
-        for b in blocks:
-            cleaned = normalize_space(b.text)
-            if cleaned != b.text:
-                b = Block(**{**b.__dict__, "text": cleaned})
-            out.append(b)
-        return out
+def _in_page_band(block: Block, page_height: float) -> bool:
+    y0, y1 = block.bbox[1], block.bbox[3]
+    return y0 <= page_height * HEADER_BAND or y1 >= page_height * (1 - FOOTER_BAND)
 
+
+def _is_furniture_line(line: str, in_band: bool) -> bool:
+    """True for a running ``Page N of M`` footer or a bare page number in the band."""
+    stripped = line.strip()
+    if not stripped:
+        return False
+    if PAGE_LABEL_RE.match(stripped):
+        return True
+    return in_band and bool(BARE_PAGE_NUMBER_RE.match(stripped))
+
+
+def is_page_furniture(block: Block, page_height: float = PAGE_HEIGHT) -> bool:
+    """True when every non-empty line of the block is page furniture."""
+    lines = [ln for ln in block.text.split("\n") if ln.strip()]
+    if not lines:
+        return False
+    in_band = _in_page_band(block, page_height)
+    return all(_is_furniture_line(ln, in_band) for ln in lines)
+
+
+def clean_blocks(blocks: Sequence[Block], page_height: float = PAGE_HEIGHT) -> List[Block]:
+    """Strip page furniture and running headers/footers; normalise whitespace."""
+    removed, _ = find_repeated_header_footer_lines(blocks, page_height)
     out: List[Block] = []
     for b in blocks:
+        # A block that is only a printed page number / running label is not
+        # content: drop it before anything else can stitch it into an answer.
+        if is_page_furniture(b, page_height):
+            continue
+        in_band = _in_page_band(b, page_height)
         lines = b.text.split("\n")
-        kept = [ln for ln in lines if _norm_key(ln) not in removed]
-        # If everything was dropped, keep the original (never lose content).
+        kept = [
+            ln
+            for ln in lines
+            if _norm_key(ln) not in removed and not _is_furniture_line(ln, in_band)
+        ]
+        # If the repeated-footer filter removed everything, keep the original
+        # (never lose content); the furniture removal above is deliberate.
         text = "\n".join(kept) if any(k.strip() for k in kept) else b.text
         text = normalize_space(text)
         if not text.strip():
             continue
-        out.append(Block(**{**b.__dict__, "text": text}))
+        if text != b.text:
+            b = Block(**{**b.__dict__, "text": text})
+        out.append(b)
     return out
 
 
