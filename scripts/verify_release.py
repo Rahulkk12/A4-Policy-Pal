@@ -214,7 +214,7 @@ def check_question_grounding() -> None:
 
     sets = {
         name: load_jsonl(config.DATA_DIR / f"{name}_questions.jsonl")
-        for name in ("gold", "dev", "holdout")
+        for name in ("gold", "dev", "holdout", "adversarial")
     }
 
     # What the answer text should be checked against.
@@ -459,11 +459,48 @@ def check_set_integrity() -> None:
         unknown = docs - set(config.DOC_BY_ID)
         record(f"{name} document ids valid", not unknown, str(sorted(docs)))
 
+    # Pairwise id isolation must include the challenge set; its structural
+    # checks are below (it is not a balanced 4-type suite, so it does not
+    # go through the generic per-set loop above).
+    sets["adversarial"] = load_jsonl(
+        config.DATA_DIR / "adversarial_questions.jsonl"
+    )
+
     names = list(sets)
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             overlap = {r["id"] for r in sets[a]} & {r["id"] for r in sets[b]}
             record(f"{a} ∩ {b} empty", not overlap, str(sorted(overlap)))
+
+    # The adversarial set is a targeted challenge set (entity confusion and
+    # cross-document lures), not a balanced suite: completeness and isolation
+    # are required, but not the 4-type balance floors below (those are
+    # gold/dev/holdout requirements from the challenge spec).
+    adv = sets["adversarial"]
+    adv_ids = [r["id"] for r in adv]
+    record("adversarial ids unique", len(adv_ids) == len(set(adv_ids)),
+           f"{len(adv)} questions")
+    adv_bad_types = sorted({r["type"] for r in adv}
+                           - {"text", "table", "unanswerable", "exception"})
+    record("adversarial types valid", not adv_bad_types, str(adv_bad_types or
+           dict(Counter(r["type"] for r in adv))))
+    adv_incomplete = [
+        r["id"] for r in adv
+        if not r.get("expected_answer") or not r.get("rationale")
+        or not r.get("document_id") or not r.get("question")
+    ]
+    record("adversarial records complete", not adv_incomplete,
+           "question/answer/rationale/document present"
+           if not adv_incomplete else str(adv_incomplete[:5]))
+    adv_unknown = {r["document_id"] for r in adv} - set(config.DOC_BY_ID)
+    record("adversarial document ids valid", not adv_unknown, str(sorted(adv_unknown)))
+    adv_bad_meta = [
+        r["id"] for r in adv
+        if r["type"] in ("unanswerable", "exception")
+        and (r.get("expected_pages") or r.get("answer_keywords"))
+    ]
+    record("adversarial non-answerables carry no fake evidence", not adv_bad_meta,
+           "empty pages/keywords as expected" if not adv_bad_meta else str(adv_bad_meta))
 
     # Requirement floors from the challenge.
     gold = sets["gold"]
