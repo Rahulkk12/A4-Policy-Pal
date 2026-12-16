@@ -11,8 +11,9 @@ from __future__ import annotations
 import logging
 import re
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from src import config
 from src.generation import prompts
@@ -24,6 +25,7 @@ from src.generation.llm_provider import (
     LLMProvider,
     get_provider,
 )
+from src.generation.answerability import entity_conflict
 from src.generation.extractive_selector import build_idf, question_terms, select_sentences
 from src.generation.output_parser import OutputError, parse_answer
 from src.generation.refusal_handler import build_refusal
@@ -110,6 +112,14 @@ class AnswerResult:
 
 
 class AnswerGenerator:
+    # Process-local answer cache: repeated (question, document, mode) triples
+    # skip retrieval + generation entirely.  Only deterministic outcomes are
+    # stored - "ok" answers and "refused" results; transient failures
+    # (LLM fallback / provider errors) are never pinned.  The key carries an
+    # answer-config fingerprint so scripts that mutate config between calls
+    # (scripts/tune_gate.py) are never served stale results.
+    CACHE_MAX = 256
+
     def __init__(
         self,
         retriever: HybridRetriever,
@@ -117,6 +127,17 @@ class AnswerGenerator:
     ):
         self.retriever = retriever
         self._provider = provider
+        self._answer_cache: "OrderedDict[Tuple, AnswerResult]" = OrderedDict()
+
+    @staticmethod
+    def _config_fingerprint() -> Tuple:
+        """Every config value that can change an answer for the same input."""
+        return (
+            tuple(sorted(config.EVIDENCE_GATE.items())),
+            config.DEFINITIONAL_SECTION_BOOST,
+            config.TOP_K,
+            config.EVIDENCE_TOP_K,
+        )
 
     @property
     def provider(self) -> LLMProvider:
@@ -126,6 +147,33 @@ class AnswerGenerator:
 
     # ------------------------------------------------------------------
     def answer(
+        self,
+        question: str,
+        document_id: str,
+        retrieval_mode: str = "hybrid",
+        force_extractive: bool = False,
+    ) -> AnswerResult:
+        key = (
+            (question or "").strip(),
+            document_id,
+            retrieval_mode,
+            bool(force_extractive),
+            self._config_fingerprint(),
+        )
+        cached = self._answer_cache.get(key)
+        if cached is not None:
+            self._answer_cache.move_to_end(key)
+            return cached
+        result = self._answer_uncached(
+            question, document_id, retrieval_mode, force_extractive
+        )
+        if result.generation_status in ("ok", "refused"):
+            self._answer_cache[key] = result
+            while len(self._answer_cache) > self.CACHE_MAX:
+                self._answer_cache.popitem(last=False)
+        return result
+
+    def _answer_uncached(
         self,
         question: str,
         document_id: str,
@@ -239,6 +287,39 @@ class AnswerGenerator:
 
         payload = dict(payload)
         payload["citations"] = [c.to_dict() for c in report.verified]
+
+        # ---- answer-level subject validation ---------------------------
+        # A payload can be fully "answered" with verbatim, correctly cited
+        # quotations and still not answer the question that was asked: the
+        # reproduced failure quoted an SHG CDD exemption and an FPI
+        # documentation exemption for a question about an *individual's*
+        # savings account.  Refuse instead of displaying that.
+        if payload.get("status") == "answered":
+            answer_text = " ".join(
+                str(payload.get("answer", "")).split()
+                + [" ".join(str(c).split()) for c in payload.get("important_conditions") or []]
+            )
+            conflict = entity_conflict(question, answer_text)
+            if conflict:
+                logger.info(
+                    "Refusing answer for %r: entity mismatch %s",
+                    question[:80],
+                    conflict,
+                )
+                return self._refuse(
+                    question,
+                    document_id,
+                    reason="entity_mismatch",
+                    diagnostics={**gate.diagnostics, "entity_check": conflict},
+                    evidence=evidence,
+                    retrieval=retrieval,
+                    elapsed=time.time() - t0,
+                    warnings=warnings,
+                    mode=generation_mode,
+                    provider=provider.name,
+                    generation_status="refused",
+                )
+
         return AnswerResult(
             question=question,
             document_id=document_id,
