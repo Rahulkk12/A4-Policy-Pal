@@ -4,13 +4,13 @@
     "count": 23,
     "hit3": 1.0,
     "hit5": 1.0,
-    "mrr": 0.9215686274509803,
+    "mrr": 0.9313725490196079,
     "accuracy": 0.7391304347826086,
     "answerable_accuracy": 0.6470588235294118,
     "correct_refusal_rate": 1.0,
     "false_refusal_rate": 0.11764705882352941,
-    "citation_accuracy": 0.5444444444444444,
-    "citation_coverage": 0.8666666666666667,
+    "citation_accuracy": 0.4888888888888889,
+    "citation_coverage": 0.9333333333333333,
     "answered_rate": 0.8823529411764706,
     "by_type": {
       "text": {
@@ -49,7 +49,7 @@
       "extractive": 15,
       "refusal": 8
     },
-    "wall_time_s": 21.3
+    "wall_time_s": 12.4
   },
   "rows": [
     {
@@ -63,12 +63,12 @@
       "correct": true,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 0,
-      "latency_s": 20.621,
+      "citation_correct": 1,
+      "latency_s": 11.743,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "12 (via) 2‘Debit Hold’ means not allowing any debit from a bank account, or an amount placed under hold. Otherwise, it shall continue the debit hold, and the extant instructions on inoperative accounts provided under the Reserve Bank of India (Commercial Banks – Responsible Business Conduct) Directions, 2025 shall apply. (7) If the bank does not complete the CDD procedure as mentioned above within a year;",
+      "answer": "(via) 2‘Debit Hold’ means not allowing any debit from a bank account, or an amount placed under hold. Otherwise, it shall continue the debit hold, and the extant instructions on inoperative accounts provided under the Reserve Bank of India (Commercial Banks – Responsible Business Conduct) Directions, 2025 shall apply. (7) If the bank does not complete the CDD procedure as mentioned above within a year;",
       "expected_answer": "Not allowing any debit from a bank account, or an amount placed under hold.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -93,7 +93,7 @@
       "expected_behavior": "answer",
       "citation_total": 1,
       "citation_correct": 1,
-      "latency_s": 0.039,
+      "latency_s": 0.03,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -122,7 +122,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.042,
+      "latency_s": 0.039,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -151,7 +151,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.036,
+      "latency_s": 0.037,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -165,7 +165,7 @@
         10,
         8,
         13,
-        3
+        20
       ]
     },
     {
@@ -180,7 +180,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.031,
+      "latency_s": 0.023,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -192,8 +192,8 @@
       "retrieved_pages": [
         33,
         32,
+        33,
         7,
-        36,
         126
       ]
     },
@@ -207,21 +207,21 @@
       "refused": false,
       "correct": true,
       "expected_behavior": "answer",
-      "citation_total": 2,
+      "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.046,
+      "latency_s": 0.034,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "an investment adviser shall disclose to the client the extent of use of Artificial Intelligence tools in providing investment advice. these must be adhered to.) ANNEXURE F INVESTOR CHARTER IN RESPECT OF IAs A.",
+      "answer": "o To disclose the extent of use of Artificial Intelligence tools in providing investment advisory services. Further, in terms of Regulation 18(9) of the IA Regulations, an investment adviser shall disclose to the client the extent of use of Artificial Intelligence tools in providing investment advice. these must be adhered to.) ANNEXURE F INVESTOR CHARTER IN RESPECT OF IAs A.",
       "expected_answer": "The extent of use of Artificial Intelligence tools in providing investment advice.",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
-        19,
-        79,
         20,
+        79,
+        19,
         78,
         62
       ]
@@ -238,7 +238,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.025,
+      "latency_s": 0.026,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -249,8 +249,8 @@
       "mrr": 1.0,
       "retrieved_pages": [
         18,
-        128,
         17,
+        128,
         133,
         22
       ]
@@ -267,7 +267,7 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 2,
-      "latency_s": 0.04,
+      "latency_s": 0.041,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -277,8 +277,8 @@
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
-        13,
         12,
+        13,
         13,
         12,
         13
@@ -296,7 +296,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.042,
+      "latency_s": 0.037,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -308,9 +308,9 @@
       "retrieved_pages": [
         32,
         36,
-        33,
-        10,
-        130
+        23,
+        130,
+        33
       ]
     },
     {
@@ -325,7 +325,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.037,
+      "latency_s": 0.033,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -336,10 +336,10 @@
       "mrr": 1.0,
       "retrieved_pages": [
         97,
-        101,
-        101,
         160,
-        97
+        97,
+        101,
+        101
       ]
     },
     {
@@ -354,11 +354,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.03,
+      "latency_s": 0.027,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "9 | Annual Percentage Rate (APR) (%) (Please refer to the illustration in paragraph 348(3)(i) of these directions) Key Facts Statement (KFS) for Loans and Advances Illustrative examples of calculation of APR and disclosure of repayment schedule for a hypothetical loan are given below: (i) Illustration for computation of APR for Retail and MSME loans 97 98",
+      "answer": "9 | Annual Percentage Rate (APR) (%) (Please refer to the illustration in paragraph 348(3)(i) of these directions) Key Facts Statement (KFS) for Loans and Advances Illustrative examples of calculation of APR and disclosure of repayment schedule for a hypothetical loan are given below: (i) Illustration for computation of APR for Retail and MSME loans",
       "expected_answer": "17.07%.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -367,8 +367,8 @@
         97,
         160,
         161,
-        6,
-        4
+        22,
+        159
       ]
     },
     {
@@ -383,7 +383,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.035,
+      "latency_s": 0.033,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -411,8 +411,8 @@
       "correct": true,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 3,
-      "latency_s": 0.044,
+      "citation_correct": 2,
+      "latency_s": 0.046,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -425,7 +425,7 @@
         57,
         57,
         55,
-        56,
+        53,
         271
       ]
     },
@@ -441,11 +441,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.038,
+      "latency_s": 0.046,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Sl. No. | Regulation | Fine payable and/or other action to be taken for non- compliance in respect of listed entity | 26. | Regulation 44(5) Non-convening of annual general meeting within a period of five months from the close of financial year. | Rs. 25,000 per instance of non- compliance In case of omnibus approvals for material RPTs, obtained from shareholders in general meetings other than AGMs, the validity of such omnibus approvals shall not exceed one year.” Page 22 of 291 Sl. No. | Regulation | Fine payable and/or other action to be taken for non- compliance in respect of listed entity",
+      "answer": "Sl. No. | Regulation | Fine payable and/or other action to be taken for non- compliance in respect of listed entity | 26. | Regulation 44(5) Non-convening of annual general meeting within a period of five months from the close of financial year. | Rs. 25,000 per instance of non- compliance In case of omnibus approvals for material RPTs, obtained from shareholders in general meetings other than AGMs, the validity of such omnibus approvals shall not exceed one year.” Sl. No. | Regulation | Fine payable and/or other action to be taken for non- compliance in respect of listed entity | 3. | Regulat",
       "expected_answer": "Rs 25,000 per instance of non-compliance.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -453,8 +453,8 @@
       "retrieved_pages": [
         60,
         238,
-        66,
         59,
+        66,
         240
       ]
     },
@@ -470,7 +470,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.036,
+      "latency_s": 0.046,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -484,7 +484,7 @@
         12,
         54,
         12,
-        52
+        54
       ]
     },
     {
@@ -499,7 +499,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.046,
+      "latency_s": 0.044,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -507,13 +507,13 @@
       "expected_answer": "B1.",
       "hit3": 1.0,
       "hit5": 1.0,
-      "mrr": 0.3333333333333333,
+      "mrr": 0.5,
       "retrieved_pages": [
         116,
-        118,
         17,
         68,
-        14
+        14,
+        118
       ]
     },
     {
@@ -526,9 +526,9 @@
       "refused": false,
       "correct": true,
       "expected_behavior": "answer",
-      "citation_total": 1,
+      "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.044,
+      "latency_s": 0.047,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -539,10 +539,10 @@
       "mrr": 1.0,
       "retrieved_pages": [
         71,
+        26,
         74,
-        75,
-        27,
-        70
+        74,
+        26
       ]
     },
     {
@@ -557,7 +557,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.026,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -576,7 +576,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.019,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -595,7 +595,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.017,
+      "latency_s": 0.018,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -633,7 +633,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.019,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "no_relevant_match",

@@ -4,7 +4,7 @@
     "count": 12,
     "hit3": 0.875,
     "hit5": 0.875,
-    "mrr": 0.8875,
+    "mrr": 0.890625,
     "accuracy": 1.0,
     "answerable_accuracy": 1.0,
     "correct_refusal_rate": 1.0,
@@ -49,7 +49,7 @@
       "extractive": 8,
       "refusal": 4
     },
-    "wall_time_s": 21.8
+    "wall_time_s": 11.8
   },
   "rows": [
     {
@@ -62,13 +62,13 @@
       "refused": false,
       "correct": true,
       "expected_behavior": "answer",
-      "citation_total": 3,
+      "citation_total": 2,
       "citation_correct": 2,
-      "latency_s": 21.48,
+      "latency_s": 11.57,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "The bank shall also display its approved policy in public domain for wider dissemination. The bank shall 7 Substituted with effect from October 1, 2026, consequent to Reserve Bank of India (Commercial Banks – Governance) Amendment Directions, 2026 dated July 14, 2026 30 provide the details of its policy regarding customers’ liability formulated in pursuance of these directions at the time of opening the accounts. The policy must be transparent, non-discriminatory and shall stipulate the mechanism for compensating customers for unauthorised electronic banking transactions and also prescribe the",
+      "answer": "The bank shall also display its approved policy in public domain for wider dissemination. The bank shall 7 Substituted with effect from October 1, 2026, consequent to Reserve Bank of India (Commercial Banks – Governance) Amendment Directions, 2026 dated July 14, 2026 provide the details of its policy regarding customers’ liability formulated in pursuance of these directions at the time of opening the accounts.",
       "expected_answer": "Provide details of the policy at account opening, display the approved policy in the public domain, and individually inform existing customers.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -76,9 +76,9 @@
       "retrieved_pages": [
         29,
         8,
-        31,
-        29,
-        26
+        28,
+        30,
+        30
       ]
     },
     {
@@ -93,7 +93,7 @@
       "expected_behavior": "answer",
       "citation_total": 1,
       "citation_correct": 1,
-      "latency_s": 0.036,
+      "latency_s": 0.021,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -122,21 +122,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.044,
+      "latency_s": 0.025,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "The IA shall never ask for the client’s login credentials and OTPs for the client’s Trading Account, Demat Account and Bank Account. Do not share login credential and password of your trading, demat or bank accounts with the Investment Adviser. Investment Adviser shall be responsible for maintenance of client accounts and data as mandated under the Securities and Exchange Board of India (Investment Advisers) Regulations, Page 63 of 99 2013.",
+      "answer": "The IA shall never ask for the client’s login credentials and OTPs for the client’s Trading Account, Demat Account and Bank Account. The Investment Adviser (IA) shall only accept payments towards its fees for Investment Advisory Services and is not permitted to accept funds or securities in its account on the client’s behalf. f) Provisions regarding audit as per the Securities and Exchange Board of India (Investment Advisers) Regulations, 2013.",
       "expected_answer": "The client's login credentials and OTPs; the IA must never ask for or share such information.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.1,
+      "mrr": 0.125,
       "retrieved_pages": [
         58,
         62,
         81,
-        65,
-        78
+        78,
+        11
       ]
     },
     {
@@ -149,13 +149,13 @@
       "refused": false,
       "correct": true,
       "expected_behavior": "answer",
-      "citation_total": 2,
+      "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.04,
+      "latency_s": 0.025,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "From the quarter / half-year / year ended March 31, 2017, the formats were linked to the Companies Act, 2013 or as prescribed by the sectoral regulators. The circular dated November 30, 2015 had prescribed the formats for submission of financial results which were discontinued after the period ended December 31, 2016 (circular dated July 5, 2016).",
+      "answer": "From the quarter / half-year / year ended March 31, 2017, the formats were linked to the Companies Act, 2013 or as prescribed by the sectoral regulators. Sr. No. | Regulation / circular | Periodic Filing | Revised Timeline | Frequency | 3. | 23(9) | Disclosure of Related Party Transactions (RPTs) | Within 45 days of the end of the quarter & 60 days from end of the last quarter & financial year. | Half Yearly The circular dated November 30, 2015 had prescribed the formats for submission of financial results which were discontinued after the period ended December 31, 2016 (circular dated July 5,",
       "expected_answer": "From the quarter / half-year / year ended March 31, 2017.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -180,7 +180,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.043,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -192,8 +192,8 @@
       "retrieved_pages": [
         11,
         11,
-        13,
         11,
+        13,
         12
       ]
     },
@@ -209,7 +209,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.042,
+      "latency_s": 0.023,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -221,9 +221,9 @@
       "retrieved_pages": [
         50,
         51,
-        23,
         21,
-        43
+        43,
+        49
       ]
     },
     {
@@ -238,7 +238,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.038,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -250,9 +250,9 @@
       "retrieved_pages": [
         29,
         29,
-        29,
-        31,
-        28
+        28,
+        30,
+        30
       ]
     },
     {
@@ -267,11 +267,11 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 2,
-      "latency_s": 0.038,
+      "latency_s": 0.025,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Financial Year | Applicability of BRSR Core to top listed entities (by market capitalization) | 2024 – 25 | Top 250 listed entities “Listed entities shall mandatorily undertake assurance of the BRSR Core, as per the glide path specified in the following table: Page 26 of 291 (by market capitalization) 2023 – 24 Top 150 listed entities 2024 – 25 Top 250 listed entities 2025 – 26 Top 500 listed entities 2026 – 27 Top 1000 listed entities] 2.5 42[Industry Standards for BRSR Core 2.5.1 In order to facilitate ease of doing business and to bring about standardization in implementation, the Industry ",
+      "answer": "Financial Year | Applicability of BRSR Core to top listed entities (by market capitalization) | 2024 – 25 | Top 250 listed entities “Listed entities shall mandatorily undertake assurance of the BRSR Core, as per the glide path specified in the following table: (by market capitalization) 2023 – 24 Top 150 listed entities 2024 – 25 Top 250 listed entities 2025 – 26 Top 500 listed entities 2026 – 27 Top 1000 listed entities] 2.5 42[Industry Standards for BRSR Core 2.5.1 In order to facilitate ease of doing business and to bring about standardization in implementation, the Industry Standards Forum",
       "expected_answer": "Top 250 listed entities by market capitalization.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -296,7 +296,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -315,7 +315,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
@@ -334,7 +334,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.017,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "no_relevant_match",

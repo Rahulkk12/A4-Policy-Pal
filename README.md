@@ -76,8 +76,8 @@ frozen in `data/manifest.json`.
 | `sebi_ia` | SEBI Master Circular for Investment Advisers (6 Feb 2026) | 99 | 21 | `ab1d6f24e184cc27` |
 | `sebi_lodr` | SEBI LODR Master Circular (30 Jan 2026) | 291 | 143 | `fa3b4360d2a86be6` |
 
-**Totals:** 688 pages · 12,153 text blocks · 202 tables · 2,030 structure-aware
-chunks · 1,502 baseline chunks. All pages were text-native; no OCR was needed.
+**Totals:** 688 pages · 11,490 text blocks · 202 tables · 2,039 structure-aware
+chunks · 1,504 baseline chunks. All pages were text-native; no OCR was needed.
 
 ---
 
@@ -95,7 +95,10 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
 
 - **Ingestion** — PyMuPDF `find_tables` with continuation rows merged across
   page breaks; headers/footers stripped; TOC lines detected by dot leaders and
-  excluded from chunking so a table of contents never becomes an "answer".
+  excluded from chunking so a table of contents never becomes an "answer";
+  printed page furniture (`Page 13 of 291` footers and bare page-number lines)
+  dropped before chunking so a page label can never be stitched into an
+  answer's text.
 - **Chunking** — the final system chunks by detected section and keeps table
   rows whole. Both baselines use fixed-size 200-token chunks with 35-token
   overlap, so the comparison isolates *retrieval + chunking*, not generation.
@@ -107,7 +110,9 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
   IDF-weighted term-coverage thresholds (`src/config.py::EVIDENCE_GATE`) before
   generation runs. Thresholds were tuned on the **development set only**.
 - **Generation** — with an LLM key (`GEMINI_API_KEY` or a local Ollama), a fixed
-  versioned prompt and structured output. **Without a key** — the configuration
+  versioned prompt and structured output; transient provider errors (429/5xx)
+  are retried with backoff instead of silently dropping to the fallback path.
+  **Without a key** — the configuration
   actually used for every number in this README — an extractive path quotes
   verbatim sentences and never paraphrases. Both paths share the same prompts,
   the same citation policy and the same verifier.
@@ -120,6 +125,13 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
   page too early (`src/utils/page_map.py` fixes this for both citations and
   Hit@k). An answer whose citations all fail verification is downgraded to
   a refusal rather than shown unverified.
+- **Answer-level subject validation** — a fully cited answer can still answer
+  the wrong subject (the reproduced failure quoted SHG and FPI exemptions for
+  a question about an *individual's* savings account). Before an answer is
+  returned, its entities are checked against the question's; a conflict
+  (`src/generation/answerability.py`) refuses with `entity_mismatch` instead
+  of displaying it. Refusal reasons are recorded so the evaluation can tell
+  "not in this document" from "retrieval missed it".
 
 ---
 
@@ -132,9 +144,10 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
 | `data/gold_questions.jsonl` | 44 | 20 text · 12 table · 7 unanswerable · 5 exception | Final reported measurement |
 | `data/dev_questions.jsonl` | 12 | 4 text · 4 table · 2 unanswerable · 2 exception | Threshold tuning only |
 | `data/holdout_questions.jsonl` | 23 | 8 text · 9 table · 3 unanswerable · 3 exception | Unbiased check, authored **before** any fix work |
+| `data/adversarial_questions.jsonl` | 12 | 7 text · 1 table · 4 unanswerable | Challenge set (entity confusion + cross-document lures), report-only |
 
 Every question carries verified `expected_pages`, `answer_keywords` and a
-rationale, written from manual page-by-page reads of the PDFs. The three sets do
+rationale, written from manual page-by-page reads of the PDFs. The four sets do
 not overlap.
 
 **Holdout protocol.** The holdout was authored and committed first
@@ -145,6 +158,13 @@ re-measure with the corrected page-aware scorer (a instrumentation fix applied
 uniformly to all three sets, not a change tuned on holdout output); the same
 six failures remain. This makes it the honest measure of generalisation; see
 the pre/post table below.
+
+**Adversarial protocol.** The 12-question challenge set was authored from the
+one failure this system actually reproduced (the savings-account question that
+answered with SHG/FPI content), plus entity-confusion controls and four
+cross-document lures, each keyword group verified page-by-page in the PDFs.
+It is **report-only**: no threshold, prompt or component was changed in
+response to its results, so it keeps measuring what it was built to measure.
 
 ### Results (measured, 44-question gold set)
 
@@ -165,15 +185,15 @@ gate, the same prompts and the same citation verifier.
 
 | Metric | BM25 only | Dense only | **Hybrid RRF** |
 |---|---:|---:|---:|
-| Hit@3 | 0.906 | 0.812 | **0.938** |
-| Hit@5 | 0.938 | 0.812 | **0.938** |
-| MRR | **0.866** | 0.768 | 0.860 |
+| Hit@3 | **0.906** | 0.812 | **0.906** |
+| Hit@5 | **0.938** | 0.812 | 0.906 |
+| MRR | **0.918** | 0.771 | 0.851 |
 | Overall accuracy | 0.750 | 0.682 | **1.000** |
 | Answerable accuracy | 0.656 | 0.562 | **1.000** |
 | Correct refusal rate | 1.000 | 1.000 | 1.000 |
-| False refusal rate ↓ | **0.094** | 0.250 | 0.000 |
-| Citation accuracy | 0.443 | 0.472 | **0.547** |
-| Citation coverage | 0.828 | 0.875 | **1.000** |
+| False refusal rate ↓ | 0.094 | 0.250 | **0.000** |
+| Citation accuracy | 0.460 | 0.493 | **0.542** |
+| Citation coverage | 0.862 | 0.875 | **0.969** |
 
 **Accuracy by question type**
 
@@ -192,12 +212,12 @@ gate, the same prompts and the same citation verifier.
 
 | Metric | BM25 only | Dense only | **Hybrid RRF** | Hybrid *before* fixes |
 |---|---:|---:|---:|---:|
-| Hit@3 | 0.647 | 0.647 | **1.000** | 0.765† |
-| Hit@5 | 0.706 | 0.882 | **1.000** | 0.882† |
-| Overall accuracy | 0.522 | 0.478 | **0.739** | 0.478 |
-| Answerable accuracy | 0.353 | 0.294 | **0.647** | 0.294 |
+| Hit@3 | 0.647 | 0.529 | **1.000** | 0.765† |
+| Hit@5 | 0.706 | 0.588 | **1.000** | 0.882† |
+| Overall accuracy | 0.522 | 0.522 | **0.739** | 0.478 |
+| Answerable accuracy | 0.353 | 0.353 | **0.647** | 0.294 |
 | False refusal rate ↓ | 0.294 | 0.471 | **0.118** | 0.235 |
-| Citation accuracy | 0.208 | 0.296 | **0.544** | 0.462† |
+| Citation accuracy | 0.264 | 0.370 | **0.489** | 0.462† |
 
 † The *before fixes* column is the historical pre-fix run and was scored with
 the old start-page-only metric; the post-fix columns use the page-aware metric
@@ -217,10 +237,13 @@ holdout into a second dev set.
 Reading the tables honestly:
 
 - **Hybrid leads on every accuracy metric on both sets**, and on every
-  holdout retrieval metric (Hit@3 and Hit@5 1.000, MRR 0.922). On gold it ties
-  BM25 at Hit@5 (0.938) and sits a hair below it on MRR (0.860 vs 0.866) —
-  with 44 questions, one question moving a single rank shifts MRR by ~0.01, so
-  that gap is noise, not a ranking win for BM25.
+  holdout retrieval metric (Hit@3 and Hit@5 1.000, MRR 0.931). On gold the
+  rank metrics are tighter: BM25 edges it on Hit@5 (0.938 vs 0.906) and MRR
+  (0.918 vs 0.851). Those are rank-order numbers only — re-packing the corpus
+  to strip printed page furniture moved a few chunk boundaries, which pushed
+  one answerable question out of hybrid's Hit@5 window and improved BM25's
+  first-relevant ranks; accuracy did not move (gold 1.000, holdout 0.739) and
+  hybrid keeps the decisive advantage on table questions (gold 1.000 vs 0.167).
 - **The table-aware story is the clearest result:** 1.000 vs 0.167 for both
   baselines on gold, 0.556 vs 0.000 on the holdout, where baselines use
   fixed-size chunks that split tables apart.
@@ -233,12 +256,56 @@ Reading the tables honestly:
   neighbouring page is partially penalised. `citation coverage` (at least one
   correct citation) is the companion figure.
 
+### Adversarial results (12 questions, report-only)
+
+| Metric | BM25 only | Dense only | **Hybrid RRF** |
+|---|---:|---:|---:|
+| Overall accuracy | 0.583 | 0.750 | **0.750** |
+| Answerable accuracy | 0.500 | 0.625 | **0.625** |
+| Correct refusal rate | 0.750 | 1.000 | **1.000** |
+| False refusal rate ↓ | 0.375 | 0.250 | **0.250** |
+| Citation accuracy | 0.600 | 0.583 | **0.667** |
+
+The hybrid system refuses all four cross-document / off-topic lures (BM25
+answers one of them — a lexical match cannot tell "asked of the wrong
+document" from "wording overlap"), and its three remaining failures are
+reported here with root causes rather than tuned away:
+
+1. **adv_001 — the reproduced failure, contained but not solved.** Retrieval
+   still misses the OVD-definition page (page 8 never enters the 12
+   candidates), yet every question term matches *other* passages, so the
+   evidence gate passes and the extractive selector would have returned the
+   original wrong answer — SHG/FPI exemptions for an *individual's* account.
+   The answer-level entity check now catches exactly that (question entity
+   `individual` vs answer entities `fpi, shg`) and refuses with
+   `entity_mismatch` instead of displaying it. Closing the recall gap itself
+   would require the definitions-section RRF boost, which was implemented,
+   swept on dev (`scripts/tune_definitional_boost`, candidates
+   1.0/1.5/2.0/3.0) and **rejected**: no candidate produced a keyword-matched
+   answer for this question and dev MRR degraded (0.679 → 0.615–0.500), so it
+   ships at 1.0 (disabled) rather than as a net-harmful knob.
+2. **adv_002 — answered correctly but incompletely.** The extractive selector
+   quoted the SHG "no CDD of all members" sentence and omitted the
+   "office bearers" sentence from the same paragraph, so one keyword group
+   missed. The substance is right; the selector's sentence budget is the
+   constraint.
+3. **adv_008 — gate false refusal on a comparison question.** All three
+   subject pages were retrieved (38 and 49 in the top two candidates, 39 at
+   rank five), but the grounding check requires every content token to occur
+   verbatim in the corpus and the token `differ` does not (the corpus has
+   `different` ×44, `differences`, `differential` — never `differ` alone), so
+   the gate returned `term_outside_corpus`. Root-caused and **left unfixed on
+   purpose**: this set is report-only, and loosening the gate because a
+   challenge question failed would turn it into a second dev set. The failure
+   mode is a safe refusal, not a fabricated answer.
+
 Regenerate everything with:
 
 ```bash
 python -m src.evaluation.run_evaluation                              # gold
 python -m src.evaluation.run_evaluation --questions data/dev_questions.jsonl --out artifacts/results_dev
 python -m src.evaluation.run_evaluation --questions data/holdout_questions.jsonl --out artifacts/results_holdout
+python -m src.evaluation.run_evaluation --questions data/adversarial_questions.jsonl --out artifacts/results_adversarial
 ```
 
 ---
@@ -259,10 +326,11 @@ src/
   ui.py                     shared Streamlit rendering
 scripts/                    setup_data, build_corpus, build_index, validate_corpus,
                             verify_release (real-data audit)
-tests/                      107 tests incl. end-to-end AppTest of every screen
-data/                       manifest, gold/dev/holdout sets, processed corpus (raw PDFs ignored)
+tests/                      151 tests incl. end-to-end AppTest of every screen
+data/                       manifest, gold/dev/holdout/adversarial sets, processed corpus (raw PDFs ignored)
 artifacts/results/          evaluation output consumed by the dashboard
 artifacts/results_dev/      dev-set run · artifacts/results_holdout/ held-out run
+artifacts/results_adversarial/  adversarial challenge-set run
 artifacts/results_holdout_pre/  held-out run captured before the fix round
 ```
 
@@ -286,7 +354,7 @@ artifacts/results_holdout_pre/  held-out run captured before the fix round
 3. **Scenario-style tables are still the weak spot.** Multi-column
    illustrations are often answered with the table's header or lead-in paragraph
    instead of the specific cell — 4 of the 6 held-out failures are this class.
-4. **Citation accuracy is low in absolute terms (0.547 gold / 0.544 holdout)**
+4. **Citation accuracy is low in absolute terms (0.542 gold / 0.489 holdout)**
    because multi-sentence extractive answers quote several pages while gold
    records usually name one. This is reported, not smoothed over.
 5. **The evidence gate is shared and includes a lexical check**, which is
@@ -297,10 +365,19 @@ artifacts/results_holdout_pre/  held-out run captured before the fix round
    number in this README was produced in that mode; the runner forces it even
    when an LLM key is configured (see `--llm` for an explicit, separately
    labelled LLM run whose results are never reported here).
-7. **Not done, and not claimed:** no cloud deployment, no human-expert review,
-   no red-team or adversarial testing beyond the five injection-style gold
-   questions, no GPU.
-8. **Single-session Git history.** All commits were made in one working session
+7. **16% of chunks are longer than the dense encoder's window.** 328 of
+   2,039 chunks exceed all-MiniLM-L6-v2's 256-token limit (the worst is 966
+   tokens), so their dense vectors cover only the opening of the chunk —
+   setup_data prints a truncation warning for exactly this reason. BM25 still
+   indexes the full text and RRF combines both retrievers, which is why Hit@k
+   stays high, but the dense signal for those chunks is partial. Re-chunking
+   after the holdout had been seen would invalidate the frozen evaluation, so
+   the system was left as measured and the limitation is reported here.
+8. **Not done, and not claimed:** no cloud deployment, no human-expert review,
+   no GPU. Adversarial coverage is the 12-question challenge set described
+   above — a targeted probe, not a red-team exercise; its three remaining
+   hybrid failures are reported, not tuned away.
+9. **Single-session Git history.** All commits were made in one working session
    on 15 Dec 2026, so the dates do not span the three days the challenge
    describes. Nothing was backdated.
 

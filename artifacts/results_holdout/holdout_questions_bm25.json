@@ -4,13 +4,13 @@
     "count": 23,
     "hit3": 0.6470588235294118,
     "hit5": 0.7058823529411765,
-    "mrr": 0.5823172406217388,
+    "mrr": 0.5539215686274509,
     "accuracy": 0.5217391304347826,
     "answerable_accuracy": 0.35294117647058826,
     "correct_refusal_rate": 1.0,
     "false_refusal_rate": 0.29411764705882354,
-    "citation_accuracy": 0.20833333333333334,
-    "citation_coverage": 0.4166666666666667,
+    "citation_accuracy": 0.2638888888888889,
+    "citation_coverage": 0.5833333333333334,
     "answered_rate": 0.7058823529411765,
     "by_type": {
       "text": {
@@ -49,7 +49,7 @@
       "extractive": 12,
       "refusal": 11
     },
-    "wall_time_s": 0.3
+    "wall_time_s": 0.4
   },
   "rows": [
     {
@@ -63,12 +63,12 @@
       "correct": true,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 0,
-      "latency_s": 0.024,
+      "citation_correct": 1,
+      "latency_s": 0.026,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "12 (via) 2‘Debit Hold’ means not allowing any debit from a bank account, or an amount placed under hold. Otherwise, it shall continue the debit hold, and the extant instructions on inoperative accounts provided under the Reserve Bank of India (Commercial Banks – Responsible Business Conduct) Directions, 2025 shall apply. The bank shall ensure that it does not outsource the decision-making functions of determining compliance with KYC norms.",
+      "answer": "(via) 2‘Debit Hold’ means not allowing any debit from a bank account, or an amount placed under hold. Otherwise, it shall continue the debit hold, and the extant instructions on inoperative accounts provided under the Reserve Bank of India (Commercial Banks – Responsible Business Conduct) Directions, 2025 shall apply. The bank shall ensure that it does not outsource the decision-making functions of determining compliance with KYC norms.",
       "expected_answer": "Not allowing any debit from a bank account, or an amount placed under hold.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -93,21 +93,21 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 1,
-      "latency_s": 0.022,
+      "latency_s": 0.025,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(vii) ‘FATCA’ means Foreign Account Tax Compliance Act of the United States of America (USA) which, inter alia, requires foreign financial institutions to report about financial accounts held by U.S. taxpayers or foreign entities in which U.S. taxpayers (1) the aggregate of all credits in a financial year does not exceed Rupees One Lakh;",
+      "answer": "(vii) ‘FATCA’ means Foreign Account Tax Compliance Act of the United States of America (USA) which, inter alia, requires foreign financial institutions to report about financial accounts held by U.S. taxpayers or foreign entities in which U.S. taxpayers hold a substantial ownership interest. (1) the aggregate of all credits in a financial year does not exceed Rupees One Lakh;",
       "expected_answer": "Report about financial accounts held by U.S. taxpayers or foreign entities in which U.S. taxpayers hold a substantial ownership interest.",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
-        11,
-        63,
+        12,
+        62,
         58,
         49,
-        58
+        9
       ]
     },
     {
@@ -122,7 +122,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.026,
+      "latency_s": 0.029,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -135,8 +135,8 @@
         4,
         7,
         2,
-        14,
-        4
+        4,
+        14
       ]
     },
     {
@@ -151,11 +151,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.024,
+      "latency_s": 0.026,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Banks with net worth of ₹100 crore and above are permitted to undertake credit card business either independently or in tie-up arrangement with other card issuing banks / NBFCs with the approval of their Boards. (ii) In case of business credit cards, wherein the cards have been issued based on the application by a corporate or business entity, card-issuers shall seek explicit consent as above / send intimation as required under paragraph 20 respectively from / to the principal account holder (viz. corporate or business entity) unless specified otherwise in the agreement. (3) Card-issuers shall",
+      "answer": "Banks with net worth of ₹100 crore and above are permitted to undertake credit card business either independently or in tie-up arrangement with other card issuing banks / NBFCs with the approval of their Boards. (ii) In case of business credit cards, wherein the cards have been issued based on the application by a corporate or business entity, card-issuers shall seek explicit consent as above / send intimation as required under paragraph 20 respectively from / to the principal account holder (viz. corporate or business entity) unless specified otherwise in the agreement. (2) The terms and cond",
       "expected_answer": "Net worth of Rs 100 crore and above.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -180,7 +180,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.005,
+      "latency_s": 0.006,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -191,10 +191,10 @@
       "mrr": 1.0,
       "retrieved_pages": [
         33,
-        33,
-        5,
         32,
-        7
+        5,
+        36,
+        32
       ]
     },
     {
@@ -209,7 +209,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.026,
+      "latency_s": 0.029,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -220,9 +220,9 @@
       "mrr": 1.0,
       "retrieved_pages": [
         20,
-        79,
-        78,
         19,
+        78,
+        79,
         78
       ]
     },
@@ -238,7 +238,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.006,
+      "latency_s": 0.007,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -251,8 +251,8 @@
         18,
         17,
         108,
-        108,
-        128
+        275,
+        108
       ]
     },
     {
@@ -267,7 +267,7 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 2,
-      "latency_s": 0.025,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -279,8 +279,8 @@
       "retrieved_pages": [
         13,
         13,
-        13,
         12,
+        13,
         14
       ]
     },
@@ -296,7 +296,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.007,
+      "latency_s": 0.006,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -307,10 +307,10 @@
       "mrr": 1.0,
       "retrieved_pages": [
         33,
-        33,
-        34,
         10,
-        36
+        36,
+        32,
+        8
       ]
     },
     {
@@ -325,18 +325,18 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.025,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. Table 5 - Illustrative credit entries in passbook / statement of account 57 168. SIGNED AND DELIVERED by the above named (1)____________________________________ (2)____________________________________ (Claimant(s)) 160 Annex XIII– Format of Key Facts Statement (KFS) Part 1 (Interest rate and fees/charges) 161 (v) Any other charges (please specify) *Fixed reset, other than on account of changes in credit profile Part 2 (Other qualitative information)",
+      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. SIGNED AND DELIVERED by the above named (1)____________________________________ (2)____________________________________ (Claimant(s)) Annex XIII– Format of Key Facts Statement (KFS) Part 1 (Interest rate and fees/charges) (v) Any other charges (please specify) *Fixed reset, other than on account of changes in credit profile Part 2 (Other qualitative information) Table 5 - Illustrative credit entries in passbook / statement of account 168.",
       "expected_answer": "15%.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.05555555555555555,
+      "mrr": 0.0,
       "retrieved_pages": [
-        6,
         159,
+        6,
         96,
         113,
         101
@@ -354,20 +354,20 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. (3) Annual Percentage Rate (APR) means the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility. Table 5 - Illustrative credit entries in passbook / statement of account 57 168.",
+      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. (3) Annual Percentage Rate (APR) means the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility. Table 5 - Illustrative credit entries in passbook / statement of account 168.",
       "expected_answer": "17.07%.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.14285714285714285,
+      "mrr": 0.0,
       "retrieved_pages": [
         96,
         4,
-        6,
         159,
+        6,
         55
       ]
     },
@@ -383,20 +383,20 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. Table 5 - Illustrative credit entries in passbook / statement of account 57 168. SIGNED AND DELIVERED by the above named (1)____________________________________ (2)____________________________________ (Claimant(s)) 160 Annex XIII– Format of Key Facts Statement (KFS) Part 1 (Interest rate and fees/charges) 161 (v) Any other charges (please specify) *Fixed reset, other than on account of changes in credit profile Part 2 (Other qualitative information)",
+      "answer": "Key Facts Statement (KFS) for Loans and Advances 348. Table 5 - Illustrative credit entries in passbook / statement of account 168. SIGNED AND DELIVERED by the above named (1)____________________________________ (2)____________________________________ (Claimant(s)) Annex XIII– Format of Key Facts Statement (KFS) Part 1 (Interest rate and fees/charges) (v) Any other charges (please specify) *Fixed reset, other than on account of changes in credit profile Part 2 (Other qualitative information)",
       "expected_answer": "Rs 19,600.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.16666666666666666,
+      "mrr": 0.0,
       "retrieved_pages": [
         159,
         6,
-        73,
         55,
+        96,
         96
       ]
     },
@@ -411,21 +411,21 @@
       "correct": false,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 0,
-      "latency_s": 0.025,
+      "citation_correct": 1,
+      "latency_s": 0.028,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Failure to comply with regulation 17(1) with respect to board composition including appointment of woman director for two consecutive quarters; The recognized stock exchange shall impose an increased fine of ₹10,000/- per day of non-compliance on the listed entity and such fine shall continue to be imposed till the date of compliance by such listed entity. Number of days of accounts payables ((Accounts payable *365) / Cost of goods/services procured) in the following format: 9.",
+      "answer": "Failure to comply with regulation 17(1) with respect to board composition including appointment of woman director for two consecutive quarters; The recognized stock exchange shall impose an increased fine of ₹10,000/- per day of non-compliance on the listed entity and such fine shall continue to be imposed till the date of compliance by such listed entity. Fines to be imposed for non-compliance: 76 Substituted with the issuance of Circular SEBI/HO/CFD/CFD-PoD-2/CIR/P/2024/185 dated December 31, 2024, which is incorporated in Section VI-L of this Master Circular.",
       "expected_answer": "Rs 5,000 per day.",
-      "hit3": 0.0,
+      "hit3": 1.0,
       "hit5": 1.0,
-      "mrr": 0.25,
+      "mrr": 0.3333333333333333,
       "retrieved_pages": [
         62,
         62,
-        60,
         56,
+        60,
         65
       ]
     },
@@ -441,20 +441,20 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.007,
+      "latency_s": 0.008,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
       "answer": "",
       "expected_answer": "Rs 25,000 per instance of non-compliance.",
-      "hit3": 1.0,
+      "hit3": 0.0,
       "hit5": 1.0,
-      "mrr": 0.3333333333333333,
+      "mrr": 0.25,
       "retrieved_pages": [
         21,
         21,
-        60,
         236,
+        60,
         12
       ]
     },
@@ -470,11 +470,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.026,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Listed entities shall submit the compliance report on corporate governance as per the formats specified above. As per regulations 32(1), 32(2) and 32(3) of the LODR Regulations, a listed entity is, inter alia, required to submit to the stock exchange, a statement of deviation or variation, pursuant to review by the audit committee, on a quarterly basis for public issue, rights issue, preferential issue etc. Therefore, every listed entity shall submit the Statement on Impact of Audit Qualifications, for audit report with modified opinion, in the format specified 24[in Integrated Filing (Financi",
+      "answer": "Listed entities shall submit the compliance report on corporate governance as per the formats specified above. Therefore, every listed entity shall submit the Statement on Impact of Audit Qualifications, for audit report with modified opinion, in the format specified 24[in Integrated Filing (Financial) Annexure-25] to this circular. Accordingly, the value of ratified RPTs shall be disclosed in the format specified for disclosure of RPTs as part of the Integrated Filing (Financial) (refer Table D under the format for quarterly Integrated Filing (Financial) given in Annexure 1).",
       "expected_answer": "Shareholding Pattern.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -499,7 +499,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.024,
+      "latency_s": 0.027,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -507,11 +507,11 @@
       "expected_answer": "B1.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.058823529411764705,
+      "mrr": 0.0,
       "retrieved_pages": [
         116,
         100,
-        118,
+        117,
         121,
         118
       ]
@@ -528,7 +528,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.005,
+      "latency_s": 0.006,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -536,12 +536,12 @@
       "expected_answer": "SEBI.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.058823529411764705,
+      "mrr": 0.0,
       "retrieved_pages": [
-        74,
         44,
+        74,
         75,
-        27,
+        52,
         60
       ]
     },
@@ -557,7 +557,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.004,
+      "latency_s": 0.005,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -652,7 +652,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.003,
+      "latency_s": 0.004,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",

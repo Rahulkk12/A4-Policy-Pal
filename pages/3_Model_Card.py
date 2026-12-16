@@ -177,9 +177,21 @@ not the prose.
 6. **Extractive answers are not fluent summaries.** With no LLM key
    configured the answer is a short list of verbatim sentences. That is a
    deliberate trade: no hallucination, less readability.
-7. **No deployment claim.** The app was run locally; no cloud deployment,
-   no human expert review, and no red-team exercise was performed.
-8. **Single-session history.** All commits were made in one working
+7. **16% of chunks exceed the dense encoder's window.** 328 of 2,039 chunks
+   are longer than all-MiniLM-L6-v2's 256-token limit (worst: 966 tokens), so
+   their dense vectors cover only the opening of the chunk — `setup_data`
+   prints a truncation warning for exactly this. BM25 indexes the full text
+   and RRF combines both retrievers, but the dense signal for those chunks is
+   partial. Re-chunking after seeing held-out results would invalidate the
+   frozen evaluation, so the system was left as measured.
+8. **No deployment claim, limited adversarial coverage.** The app was run
+   locally; no cloud deployment and no human expert review. Adversarial
+   testing is the 12-question challenge set (`data/adversarial_questions.jsonl`,
+   report-only): hybrid refuses all four cross-document lures and fails three
+   answerables — the reproduced recall gap, one incomplete extractive answer,
+   and one gate false refusal on a comparison question (root causes in the
+   README's adversarial section). None were tuned away.
+9. **Single-session history.** All commits were made in one working
    session, so the Git dates do not span the three days the challenge
    describes. Nothing was backdated.
 """

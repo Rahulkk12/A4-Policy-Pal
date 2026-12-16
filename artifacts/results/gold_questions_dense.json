@@ -4,12 +4,12 @@
     "count": 44,
     "hit3": 0.8125,
     "hit5": 0.8125,
-    "mrr": 0.7675865800865801,
+    "mrr": 0.771167055694909,
     "accuracy": 0.6818181818181818,
     "answerable_accuracy": 0.5625,
     "correct_refusal_rate": 1.0,
     "false_refusal_rate": 0.25,
-    "citation_accuracy": 0.47222222222222215,
+    "citation_accuracy": 0.4930555555555555,
     "citation_coverage": 0.875,
     "answered_rate": 0.75,
     "by_type": {
@@ -49,7 +49,7 @@
       "extractive": 24,
       "refusal": 20
     },
-    "wall_time_s": 6.5
+    "wall_time_s": 6.3
   },
   "rows": [
     {
@@ -64,7 +64,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 3,
-      "latency_s": 4.924,
+      "latency_s": 4.71,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -75,9 +75,9 @@
       "mrr": 1.0,
       "retrieved_pages": [
         20,
+        40,
         21,
         59,
-        40,
         40
       ]
     },
@@ -93,7 +93,7 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 2,
-      "latency_s": 0.061,
+      "latency_s": 0.037,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -105,7 +105,7 @@
       "retrieved_pages": [
         21,
         44,
-        31,
+        62,
         44,
         31
       ]
@@ -122,21 +122,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.07,
+      "latency_s": 0.03,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "updation / periodic updation. (iv) Providing facility of updation / periodic updation of KYC at any branch. the bank shall upload / update the KYC data pertaining to accounts of individual customers and LEs opened prior to the above-mentioned dates as per clauses (5) and (6), respectively, at the time of periodic updation as specified in paragraph 42 of these Directions, or earlier, when the updated KYC information is obtained / received from the customer.",
+      "answer": "updation / periodic updation. (iv) Providing facility of updation / periodic updation of KYC at any branch. (8) In order to ensure that all KYC records are incrementally uploaded on to CKYCR, the bank shall upload / update the KYC data pertaining to accounts of individual customers and LEs opened prior to the above-mentioned dates as per clauses (5) and (6), respectively, at the time of periodic updation as specified in paragraph 42 of these Directions, or earlier, when the updated KYC information is obtained / received from the customer.",
       "expected_answer": "Steps taken to ensure documents, data or information collected under the CDD process are kept up-to-date and relevant by reviewing existing records at the periodicity prescribed by the RBI.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.045454545454545456,
+      "mrr": 0.05,
       "retrieved_pages": [
         45,
         42,
         45,
-        17,
-        44
+        61,
+        17
       ]
     },
     {
@@ -151,7 +151,7 @@
       "expected_behavior": "answer",
       "citation_total": 1,
       "citation_correct": 1,
-      "latency_s": 0.063,
+      "latency_s": 0.03,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -164,8 +164,8 @@
         40,
         39,
         38,
-        39,
-        46
+        37,
+        39
       ]
     },
     {
@@ -179,22 +179,22 @@
       "correct": true,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 1,
-      "latency_s": 0.062,
+      "citation_correct": 2,
+      "latency_s": 0.026,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(i) Customer Acceptance Policy; The bank shall consider filing an STR, if necessary, when it is unable to comply with the relevant CDD measures in relation to the customer. The particulars apart from being sent by post should necessarily be conveyed on e-mail id: jsctcr-mha@gov.in, without delay.",
+      "answer": "The bank shall consider filing an STR, if necessary, when it is unable to comply with the relevant CDD measures in relation to the customer. Chapter III – Customer Acceptance Policy 16. The particulars apart from being sent by post should necessarily be conveyed on e-mail id: jsctcr-mha@gov.in, without delay.",
       "expected_answer": "When it is unable to apply appropriate CDD measures, either due to non-cooperation of the customer or unreliability of the documents or information furnished by the customer.",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
         20,
-        22,
+        55,
         71,
         21,
-        55
+        3
       ]
     },
     {
@@ -209,11 +209,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.054,
+      "latency_s": 0.03,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "On being notified by the customer, the bank shall credit (shadow reversal) the amount involved in the unauthorised electronic transaction to the customer’s account within 10 working days from the date of such notification by the customer (without waiting for settlement of insurance claim, if any). The policy must be transparent, non-discriminatory and shall stipulate the mechanism for compensating customers for unauthorised electronic banking transactions and also prescribe the timelines for effecting such compensation keeping in view the instructions contained in paragraph 73 above. Any loss ",
+      "answer": "On being notified by the customer, the bank shall credit (shadow reversal) the amount involved in the unauthorised electronic transaction to the customer’s account within 10 working days from the date of such notification by the customer (without waiting for settlement of insurance claim, if any). The policy must be transparent, non-discriminatory and shall stipulate the mechanism for compensating customers for unauthorised electronic banking transactions and also prescribe the timelines for effecting such compensation keeping in view the instructions contained in paragraph 73 above. The custo",
       "expected_answer": "Within 10 working days from the date of notification, without waiting for settlement of any insurance claim, and value dated as of the date of the unauthorised transaction.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -222,8 +222,8 @@
         30,
         29,
         30,
-        27,
-        18
+        18,
+        27
       ]
     },
     {
@@ -238,21 +238,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.046,
+      "latency_s": 0.032,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(8) Minimum of four free withdrawals, including transfers and ATM transactions (done either at the bank’s own ATM or another bank’s ATM), in a month. vii) We open ‘Basic Savings Bank Deposit Accounts’. 13 The Basic Savings Bank Deposit (BSBD) Account is designed as a savings account to provide affordable banking facilities to the public at large.",
+      "answer": "(8) Minimum of four free withdrawals, including transfers and ATM transactions (done either at the bank’s own ATM or another bank’s ATM), in a month. Financial Inclusion A.1 Basic Savings Bank Deposit Account 86. 13 The Basic Savings Bank Deposit (BSBD) Account is designed as a savings account to provide affordable banking facilities to the public at large.",
       "expected_answer": "A minimum of four free withdrawals, including transfers and ATM transactions at the bank's own ATM or another bank's ATM.",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
-        37,
+        36,
         37,
         57,
         52,
-        36
+        54
       ]
     },
     {
@@ -267,11 +267,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.054,
+      "latency_s": 0.029,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(5) Cheque book with minimum 25 cheque leaves per year. A bank shall provide minimum 25 cheque leaves every year, if requested, in a savings bank account, free of charge. vii) We open ‘Basic Savings Bank Deposit Accounts’.",
+      "answer": "(5) Cheque book with minimum 25 cheque leaves per year. A bank shall provide minimum 25 cheque leaves every year, if requested, in a savings bank account, free of charge. Financial Inclusion A.1 Basic Savings Bank Deposit Account 86.",
       "expected_answer": "A cheque book with a minimum of 25 cheque leaves per year.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -279,9 +279,9 @@
       "retrieved_pages": [
         37,
         43,
+        36,
         48,
-        52,
-        11
+        52
       ]
     },
     {
@@ -294,13 +294,13 @@
       "refused": false,
       "correct": true,
       "expected_behavior": "answer",
-      "citation_total": 3,
+      "citation_total": 2,
       "citation_correct": 1,
-      "latency_s": 0.05,
+      "latency_s": 0.034,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(1) In cases where the loss is due to negligence by a customer, such as where she / he has shared the payment credentials, the customer will bear the entire loss until she / he reports the unauthorised transaction to the bank. On receipt of report of an unauthorised transaction from the customer, the bank shall take immediate steps to prevent further unauthorised transactions in the account. On being notified by the customer, the bank shall credit (shadow reversal) the amount involved in the unauthorised electronic transaction to the customer’s account within 10 working days from the date of s",
+      "answer": "(1) In cases where the loss is due to negligence by a customer, such as where she / he has shared the payment credentials, the customer will bear the entire loss until she / he reports the unauthorised transaction to the bank. On being notified by the customer, the bank shall credit (shadow reversal) the amount involved in the unauthorised electronic transaction to the customer’s account within 10 working days from the date of such notification by the customer (without waiting for settlement of insurance claim, if any).",
       "expected_answer": "The customer bears the entire loss until she or he reports the unauthorised transaction to the bank; any loss occurring after the reporting is borne by the bank.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -309,8 +309,8 @@
         29,
         28,
         31,
-        30,
-        26
+        147,
+        30
       ]
     },
     {
@@ -325,11 +325,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.053,
+      "latency_s": 0.035,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(5) Card-issuers shall report a credit card account as 'past due' to credit information companies (CICs) or levy penal charges, viz. late payment charges and other related charges, if any, only when a credit card account remains 'past due' for more than three days. (7) A card-issuer shall not report any credit information relating to a new credit card account to Credit Information Companies prior to activation of the card. Card-issuers may issue business credit cards to business entities / individuals for business expenses.",
+      "answer": "(5) Card-issuers shall report a credit card account as 'past due' to credit information companies (CICs) or levy penal charges, viz. late payment charges and other related charges, if any, only when a credit card account remains 'past due' for more than three days. Card-issuers may issue business credit cards to business entities / individuals for business expenses. For business credit cards wherein the liability rests fully with the corporate or business entity (principal account holder), timeframe provided for payment of dues and adjustment of refunds may be as agreed between the card-issuer",
       "expected_answer": "Only when the credit card account remains past due for more than three days; days past due are computed from the payment due date in the statement.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -338,7 +338,7 @@
         13,
         15,
         11,
-        17,
+        26,
         12
       ]
     },
@@ -354,7 +354,7 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 1,
-      "latency_s": 0.052,
+      "latency_s": 0.034,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -368,7 +368,7 @@
         14,
         13,
         13,
-        16
+        26
       ]
     },
     {
@@ -383,7 +383,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.029,
+      "latency_s": 0.019,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -412,7 +412,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.051,
+      "latency_s": 0.036,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -441,7 +441,7 @@
       "expected_behavior": "answer",
       "citation_total": 1,
       "citation_correct": 1,
-      "latency_s": 0.054,
+      "latency_s": 0.044,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -470,21 +470,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.053,
+      "latency_s": 0.061,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(i) The fee related provisions such as fee limit, modes of payment of fees, refund of fees, advance fee, breakage fees shall only be applicable in case of individual and Hindu Undivided Family (HUF) clients (provided these clients are not accredited investors) of IAs. (v) The fee limits do not apply to a non-individual client / accredited investor. (iv) The fee limits apply only for investment advice related to securities under purview of SEBI.",
+      "answer": "(i) The fee related provisions such as fee limit, modes of payment of fees, refund of fees, advance fee, breakage fees shall only be applicable in case of individual and Hindu Undivided Family (HUF) clients (provided these clients are not accredited investors) of IAs. Implications of Amendments and termination: The implications of Amendment, Termination and assignment, such as set off of fees received by the Investment Adviser, refund of fees, completion/termination of investment-in-progress, transition support obligations of the Investment Adviser, etc. (v) The fee limits do not apply to a no",
       "expected_answer": "Only to individual and Hindu Undivided Family (HUF) clients who are not accredited investors; they do not apply to non-individual clients and accredited investors, whose terms are bilaterally negotiated.",
       "hit3": 0.0,
       "hit5": 0.0,
       "mrr": 0.16666666666666666,
       "retrieved_pages": [
+        58,
         59,
         58,
-        81,
-        63,
-        60
+        60,
+        66
       ]
     },
     {
@@ -499,7 +499,7 @@
       "expected_behavior": "answer",
       "citation_total": 2,
       "citation_correct": 1,
-      "latency_s": 0.041,
+      "latency_s": 0.047,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -507,13 +507,13 @@
       "expected_answer": "Not greater than one-quarter of the fee.",
       "hit3": 1.0,
       "hit5": 1.0,
-      "mrr": 0.5,
+      "mrr": 1.0,
       "retrieved_pages": [
-        66,
         11,
+        10,
+        61,
         60,
-        66,
-        61
+        66
       ]
     },
     {
@@ -528,7 +528,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.036,
+      "latency_s": 0.044,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -538,11 +538,11 @@
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
-        69,
-        27,
-        25,
+        68,
+        26,
         70,
-        58
+        27,
+        12
       ]
     },
     {
@@ -557,7 +557,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.029,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -565,13 +565,13 @@
       "expected_answer": "Through SEBI's SCORES platform at www.scores.sebi.gov.in, and thereafter as per the further steps in the matrix.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.09090909090909091,
+      "mrr": 0.07692307692307693,
       "retrieved_pages": [
         79,
-        80,
-        30,
         79,
-        61
+        30,
+        61,
+        30
       ]
     },
     {
@@ -586,15 +586,15 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.037,
+      "latency_s": 0.04,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "the bank) (“the Bank”) for the quarter ended .........(date of the quarter end) and the year to date results for the period from ......to ...... quarter ended_______ and for the period from_____ to______ respectively, as considered in the consolidated Financial Results, which have been audited by their respective independent Auditors. 153 As applicable (for example, in the first financial year of a newly listed company, or when consolidated quarterly Financial Results are submitted for the first time pursuant to the mandatory requirement with effect from April 1, 2019, and no quarterly consoli",
+      "answer": "the bank) (“the Bank”) for the quarter ended .........(date of the quarter end) and the year to date results for the period from ......to ...... quarter ended_______ and for the period from_____ to______ respectively, as considered in the consolidated Financial Results, which have been audited by their respective independent Auditors. 103 As applicable (for example, when consolidated quarterly financial results are submitted for the first time pursuant to the mandatory requirement with effect from April 1, 2019, and no quarterly consolidated financial results were submitted in the previous yea",
       "expected_answer": "Quarterly results within 45 days and annual audited results within 60 days from the end of the quarter.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.047619047619047616,
+      "mrr": 0.043478260869565216,
       "retrieved_pages": [
         272,
         111,
@@ -615,21 +615,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.038,
+      "latency_s": 0.039,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Outcome of meetings of the board of directors: The listed entity shall intimate to the Exchange(s), within 30 minutes of the closure of the meeting, held to consider or decide the following: Page 226 of 291 4.1. dividends and/or cash bonuses recommended or declared or the decision to pass An intimation to this effect shall be provided to the listed entity by the recognized stock exchange and the listed entity shall subsequently intimate the same to its promoters, promoter group and directors.",
+      "answer": "Outcome of meetings of the board of directors: The listed entity shall intimate to the Exchange(s), within 30 minutes of the closure of the meeting, held to consider or decide the following: 4.1. dividends and/or cash bonuses recommended or declared or the decision to pass any dividend and the date on which dividend shall be paid/dispatched; While issuing the notice, the recognized stock exchange(s) shall intimate the other recognized stock exchange(s) where the shares of the non-compliant entity are listed.",
       "expected_answer": "Within 30 minutes of the closure of the meeting.",
       "hit3": 1.0,
       "hit5": 1.0,
-      "mrr": 1.0,
+      "mrr": 0.5,
       "retrieved_pages": [
+        70,
         225,
-        226,
         236,
         226,
-        71
+        60
       ]
     },
     {
@@ -648,17 +648,17 @@
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(4) specify the mandatory information to be sought for KYC purposes while opening an account and during the periodic updation. Provided that the bank shall obtain an undertaking from FPIs or the Global Custodian acting on behalf of the FPI that as and when required, the exempted documents as detailed in (2) below will be submitted. (8) In order to ensure that all KYC records are incrementally uploaded on to CKYCR, the bank shall upload / update the KYC data pertaining to accounts of individual customers and LEs opened prior to the above-mentioned dates as per clauses (5) and",
+      "answer": "(4) specify the mandatory information to be sought for KYC purposes while opening an account and during the periodic updation. Provided that the bank shall obtain an undertaking from FPIs or the Global Custodian acting on behalf of the FPI that as and when required, the exempted documents as detailed in (2) below will be submitted. KYC data to the CKYCR, for individuals and legal entities.",
       "expected_answer": "Mandatory for Category III FPIs (exempted for Category I and Category II, subject to an undertaking).",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
         50,
-        49,
         62,
-        21,
-        60
+        20,
+        49,
+        31
       ]
     },
     {
@@ -673,7 +673,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.019,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -681,13 +681,13 @@
       "expected_answer": "No. For Category III, proof of address is mandatory other than Power of Attorney; PoA is acceptable for Category I and II.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.045454545454545456,
+      "mrr": 0.0625,
       "retrieved_pages": [
         40,
-        42,
-        26,
         8,
-        79
+        42,
+        79,
+        39
       ]
     },
     {
@@ -702,7 +702,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -731,7 +731,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 0.042,
+      "latency_s": 0.049,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -760,7 +760,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.025,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -789,7 +789,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.058,
+      "latency_s": 0.055,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -818,11 +818,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.046,
+      "latency_s": 0.042,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Any credit amount arising out of refund / failed / reversed transactions or similar transactions before the due date of payment for which payment has not been made by 16 the cardholder, shall be immediately adjusted against the ‘payment due’ and notified to the cardholder. The different scenarios for adjustment of credit are detailed below: 17 Note: The card-issuers may put in place a suitable mechanism to prevent evergreening of the credit facility. (1) Card-issuers shall quote Annualized Percentage Rates (APR) on credit cards for different situations such as retail purchases, balance transfe",
+      "answer": "Any credit amount arising out of refund / failed / reversed transactions or similar transactions before the due date of payment for which payment has not been made by the cardholder, shall be immediately adjusted against the ‘payment due’ and notified to the cardholder. Card-issuers shall not levy any charge that was not explicitly indicated to the cardholders at the time of issue of the card and without getting their explicit consent. The different scenarios for adjustment of credit are detailed below: Note: The card-issuers may put in place a suitable mechanism to prevent evergreening of the",
       "expected_answer": "October 15, 2023.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -831,8 +831,8 @@
         16,
         16,
         26,
-        15,
-        13
+        13,
+        15
       ]
     },
     {
@@ -847,11 +847,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.043,
+      "latency_s": 0.04,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "30, 2023, it is assumed that the bill is generated on October 30, 2023 and the due date of payment is November 19, 2023. Any credit amount arising out of refund / failed / reversed transactions or similar transactions before the due date of payment for which payment has not been made by 16 the cardholder, shall be immediately adjusted against the ‘payment due’ and notified to the cardholder. Illustration: The outstanding amount of a credit card account at the end of month A is ₹10,000.",
+      "answer": "30, 2023, it is assumed that the bill is generated on October 30, 2023 and the due date of payment is November 19, 2023. Any credit amount arising out of refund / failed / reversed transactions or similar transactions before the due date of payment for which payment has not been made by the cardholder, shall be immediately adjusted against the ‘payment due’ and notified to the cardholder. Illustration: The outstanding amount of a credit card account at the end of month A is ₹10,000.",
       "expected_answer": "October 30, 2023.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -876,7 +876,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -889,7 +889,7 @@
         11,
         12,
         11,
-        63,
+        58,
         22
       ]
     },
@@ -905,7 +905,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -918,8 +918,8 @@
         11,
         12,
         11,
-        63,
-        6
+        6,
+        62
       ]
     },
     {
@@ -934,7 +934,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -963,7 +963,7 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 0,
-      "latency_s": 0.041,
+      "latency_s": 0.049,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -971,13 +971,13 @@
       "expected_answer": "Within 30 days of the end of the quarter, on a quarterly basis.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.0,
+      "mrr": 0.1111111111111111,
       "retrieved_pages": [
         265,
+        33,
+        22,
         71,
-        143,
-        272,
-        32
+        143
       ]
     },
     {
@@ -1030,7 +1030,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
@@ -1049,7 +1049,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -1068,7 +1068,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
@@ -1087,7 +1087,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.024,
+      "latency_s": 0.021,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
@@ -1106,7 +1106,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.023,
+      "latency_s": 0.017,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "term_outside_corpus",
@@ -1182,7 +1182,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.02,
+      "latency_s": 0.022,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "no_relevant_match",
@@ -1201,7 +1201,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.017,
+      "latency_s": 0.02,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",

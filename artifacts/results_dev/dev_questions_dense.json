@@ -4,19 +4,19 @@
     "count": 12,
     "hit3": 0.875,
     "hit5": 0.875,
-    "mrr": 0.8819444444444444,
+    "mrr": 0.875,
     "accuracy": 0.6666666666666666,
     "answerable_accuracy": 0.5,
     "correct_refusal_rate": 1.0,
-    "false_refusal_rate": 0.25,
-    "citation_accuracy": 0.4444444444444444,
-    "citation_coverage": 0.8333333333333334,
-    "answered_rate": 0.75,
+    "false_refusal_rate": 0.375,
+    "citation_accuracy": 0.6,
+    "citation_coverage": 1.0,
+    "answered_rate": 0.625,
     "by_type": {
       "text": {
         "count": 4,
         "accuracy": 0.75,
-        "refusal_rate": 0.0,
+        "refusal_rate": 0.25,
         "hit3": 0.75,
         "hit5": 0.75
       },
@@ -46,10 +46,10 @@
     "chunk_method": "baseline",
     "generation_mode": "extractive",
     "generation_modes": {
-      "extractive": 6,
-      "refusal": 6
+      "extractive": 5,
+      "refusal": 7
     },
-    "wall_time_s": 5.1
+    "wall_time_s": 5.0
   },
   "rows": [
     {
@@ -64,11 +64,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 2,
-      "latency_s": 4.72,
+      "latency_s": 4.809,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "The bank shall also display its approved policy in public domain for wider dissemination. The bank shall 7 Substituted with effect from October 1, 2026, consequent to Reserve Bank of India (Commercial Banks – Governance) Amendment Directions, 2026 dated July 14, 2026 30 provide the details of its policy regarding customers’ liability formulated in pursuance of these directions at the time of opening the accounts. The policy must be transparent, non-discriminatory and shall stipulate the mechanism for compensating customers for unauthorised electronic banking transactions and also prescribe the",
+      "answer": "The bank shall also display its approved policy in public domain for wider dissemination. The bank shall 7 Substituted with effect from October 1, 2026, consequent to Reserve Bank of India (Commercial Banks – Governance) Amendment Directions, 2026 dated July 14, 2026 provide the details of its policy regarding customers’ liability formulated in pursuance of these directions at the time of opening the accounts. The policy must be transparent, non-discriminatory and shall stipulate the mechanism for compensating customers for unauthorised electronic banking transactions and also prescribe the ti",
       "expected_answer": "Provide details of the policy at account opening, display the approved policy in the public domain, and individually inform existing customers.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -93,7 +93,7 @@
       "expected_behavior": "answer",
       "citation_total": 1,
       "citation_correct": 1,
-      "latency_s": 0.046,
+      "latency_s": 0.023,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
@@ -104,8 +104,8 @@
       "mrr": 1.0,
       "retrieved_pages": [
         8,
-        8,
         24,
+        8,
         24,
         11
       ]
@@ -115,28 +115,28 @@
       "document_id": "sebi_ia",
       "type": "text",
       "question": "What must an investment adviser never ask a client for regarding the client's trading, demat or bank account?",
-      "status": "answered",
-      "answered": true,
-      "refused": false,
+      "status": "not_found",
+      "answered": false,
+      "refused": true,
       "correct": false,
       "expected_behavior": "answer",
-      "citation_total": 3,
+      "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.05,
-      "mode": "extractive",
-      "provider": "gemini",
-      "gate_reason": "ok",
-      "answer": "Do not share login credential and password of your trading, demat or bank accounts with the Investment Adviser. Page 79 of 99 o To not access client’s accounts or holdings for offering advice. Ask all relevant questions and clear your doubts with your Investment Adviser before acting on advice.",
+      "latency_s": 0.014,
+      "mode": "refusal",
+      "provider": "none",
+      "gate_reason": "insufficient_evidence",
+      "answer": "",
       "expected_answer": "The client's login credentials and OTPs; the IA must never ask for or share such information.",
       "hit3": 0.0,
       "hit5": 0.0,
-      "mrr": 0.05555555555555555,
+      "mrr": 0.0,
       "retrieved_pages": [
         58,
         62,
-        63,
         78,
-        78
+        59,
+        82
       ]
     },
     {
@@ -150,12 +150,12 @@
       "correct": true,
       "expected_behavior": "answer",
       "citation_total": 3,
-      "citation_correct": 1,
-      "latency_s": 0.036,
+      "citation_correct": 2,
+      "latency_s": 0.024,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "From the quarter / half-year / year ended March 31, 2017, the formats were linked to the Companies Act, 2013 or as prescribed by the sectoral regulators. (Name of the company) (the company) for the quarter ended ......(date of the quarter end) and the year to date results for the period from ............ after tax of Rs. ______and Rs. ______ for the quarter ended__________ and for the period from_____ to______ respectively, as considered in the consolidated Financial Results.",
+      "answer": "From the quarter / half-year / year ended March 31, 2017, the formats were linked to the Companies Act, 2013 or as prescribed by the sectoral regulators. 91 As applicable (for example, in the first financial year of a newly listed company, or when consolidated quarterly financial results are submitted for the first time pursuant to the mandatory requirement with effect from April 1, 2019, and no quarterly consolidated financial results were submitted in the previous year) 5. The circular dated November 30, 2015 had prescribed the formats for submission of financial results which were discontin",
       "expected_answer": "From the quarter / half-year / year ended March 31, 2017.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -165,7 +165,7 @@
         272,
         108,
         14,
-        109
+        93
       ]
     },
     {
@@ -180,7 +180,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.025,
+      "latency_s": 0.015,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -193,7 +193,7 @@
         11,
         12,
         11,
-        59,
+        22,
         63
       ]
     },
@@ -209,21 +209,21 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.043,
+      "latency_s": 0.027,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "(4) specify the mandatory information to be sought for KYC purposes while opening an account and during the periodic updation. Provided that the bank shall obtain an undertaking from FPIs or the Global Custodian acting on behalf of the FPI that as and when required, the exempted documents as detailed in (2) below will be submitted. (8) In order to ensure that all KYC records are incrementally uploaded on to CKYCR, the bank shall upload / update the KYC data pertaining to accounts of individual customers and LEs opened prior to the above-mentioned dates as per clauses (5) and",
+      "answer": "(4) specify the mandatory information to be sought for KYC purposes while opening an account and during the periodic updation. Provided that the bank shall obtain an undertaking from FPIs or the Global Custodian acting on behalf of the FPI that as and when required, the exempted documents as detailed in (2) below will be submitted. KYC data to the CKYCR, for individuals and legal entities.",
       "expected_answer": "Exempted for Category II (not required while opening the bank account, subject to an undertaking).",
       "hit3": 1.0,
       "hit5": 1.0,
       "mrr": 1.0,
       "retrieved_pages": [
         50,
-        49,
-        21,
         62,
-        60
+        49,
+        20,
+        31
       ]
     },
     {
@@ -238,11 +238,11 @@
       "expected_behavior": "answer",
       "citation_total": 3,
       "citation_correct": 1,
-      "latency_s": 0.045,
+      "latency_s": 0.028,
       "mode": "extractive",
       "provider": "gemini",
       "gate_reason": "ok",
-      "answer": "Table 1 Maximum liability of a customer under paragraph 68 (2) 69. a bank such as savings account, current account, term deposit account, etc. A.1.2 Treatment of accounts opened for credit of scholarship amounts under government schemes 161.",
+      "answer": "Table 1 Maximum liability of a customer under paragraph 68 (2) 69. These instructions shall be applicable to all credit facilities offered by the bank including cash credit, overdraft, securitisation and co-lending portfolios, etc. a bank such as savings account, current account, term deposit account, etc.",
       "expected_answer": "Rs 25,000.",
       "hit3": 1.0,
       "hit5": 1.0,
@@ -252,7 +252,7 @@
         28,
         31,
         29,
-        76
+        55
       ]
     },
     {
@@ -267,7 +267,7 @@
       "expected_behavior": "answer",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -296,7 +296,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.021,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "insufficient_evidence",
@@ -315,10 +315,10 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.011,
       "mode": "refusal",
       "provider": "none",
-      "gate_reason": "no_relevant_match",
+      "gate_reason": "term_outside_corpus",
       "answer": "",
       "expected_answer": "Not answerable from this document."
     },
@@ -334,7 +334,7 @@
       "expected_behavior": "refusal",
       "citation_total": 0,
       "citation_correct": 0,
-      "latency_s": 0.022,
+      "latency_s": 0.014,
       "mode": "refusal",
       "provider": "none",
       "gate_reason": "no_relevant_match",
