@@ -84,10 +84,14 @@ def _overall_chart(summaries: dict) -> None:
         color_discrete_map={VARIANT_LABELS[k]: COLORS[k] for k in COLORS},
         barmode="group",
         range_y=[0, 1],
-        title="Overall metrics (higher is better; false refusal rate is lower-is-better)",
+        title="Overall metrics",
     )
     fig.update_layout(height=460, legend_title_text="")
     st.plotly_chart(_dark(fig), width="stretch")
+    st.caption(
+        "Higher is better except the false-refusal rate, which is "
+        "lower-is-better."
+    )
 
 
 def _by_type_chart(summaries: dict) -> None:
@@ -150,7 +154,7 @@ def _retrieval_chart(summaries: dict) -> None:
         color_discrete_map={VARIANT_LABELS[k]: COLORS[k] for k in COLORS},
         barmode="group",
         range_y=[0, 1],
-        title="Retrieval quality on answerable questions",
+        title="Retrieval quality (answerable)",
     )
     fig.update_layout(height=420, legend_title_text="")
     st.plotly_chart(_dark(fig), width="stretch")
@@ -250,11 +254,9 @@ def main() -> None:
 
     _overall_chart(summary)
     st.divider()
-    c1, c2 = st.columns(2)
-    with c1:
-        _by_type_chart(summary)
-    with c2:
-        _retrieval_chart(summary)
+    _by_type_chart(summary)
+    st.divider()
+    _retrieval_chart(summary)
     st.divider()
 
     st.subheader("Metrics table")

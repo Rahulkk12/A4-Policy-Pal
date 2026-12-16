@@ -102,6 +102,16 @@ def build_manifest(
         ),
         "documents": documents,
     }
+    # Keep the manifest byte-stable when nothing actually changed: re-running
+    # setup_data must not churn generated_at and dirty the git tree for no
+    # reason (the timestamp records when the content last *changed*).
+    if existing:
+        prev_core = {k: v for k, v in existing.items() if k != "generated_at"}
+        new_core = {k: v for k, v in manifest.items() if k != "generated_at"}
+        if prev_core == new_core:
+            manifest["generated_at"] = existing.get(
+                "generated_at", manifest["generated_at"]
+            )
     manifest_path.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
     )
