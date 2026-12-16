@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import re
+import time
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional
 
@@ -49,6 +50,12 @@ class LLMProvider(ABC):
 class GeminiProvider(LLMProvider):
     name = "gemini"
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+    # Transient failures worth retrying: rate limits and server errors.
+    # 4xx such as 401/403/404 are permanent and fail immediately.
+    RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+    MAX_ATTEMPTS = 3
+    BACKOFF_SECONDS = (1.0, 2.0)  # delay before attempt 2 and attempt 3
+    MAX_RETRY_AFTER = 10.0         # never honour a Retry-After beyond this
 
     def __init__(self, api_key: str, model: str, timeout: float = config.LLM_TIMEOUT):
         if not api_key:
@@ -56,6 +63,18 @@ class GeminiProvider(LLMProvider):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+
+    def _retry_delay(self, resp: Optional[requests.Response], attempt: int) -> float:
+        """Backoff for the next attempt, honouring a sane Retry-After header."""
+        if resp is not None:
+            raw = (resp.headers or {}).get("Retry-After", "")
+            try:
+                seconds = float(raw)
+            except (TypeError, ValueError):
+                seconds = -1.0
+            if 0 <= seconds <= self.MAX_RETRY_AFTER:
+                return seconds
+        return self.BACKOFF_SECONDS[attempt]
 
     def complete(self, system: str, user: str) -> str:
         url = f"{self.BASE}/{self.model}:generateContent"
@@ -68,21 +87,45 @@ class GeminiProvider(LLMProvider):
                 "responseMimeType": "application/json",
             },
         }
-        try:
-            resp = requests.post(
-                url,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": self.api_key,
-                },
-                json=payload,
-                timeout=self.timeout,
-            )
-        except requests.RequestException as exc:
-            raise LLMError(f"Gemini request failed: {exc}") from exc
+        resp: Optional[requests.Response] = None
+        for attempt in range(self.MAX_ATTEMPTS):
+            try:
+                resp = requests.post(
+                    url,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": self.api_key,
+                    },
+                    json=payload,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as exc:
+                if attempt >= self.MAX_ATTEMPTS - 1:
+                    raise LLMError(f"Gemini request failed: {exc}") from exc
+                delay = self.BACKOFF_SECONDS[attempt]
+                logger.warning(
+                    "Gemini request failed (%s); retrying in %.1fs (%d/%d)",
+                    exc, delay, attempt + 2, self.MAX_ATTEMPTS,
+                )
+                time.sleep(delay)
+                continue
+            if resp.status_code in self.RETRYABLE_STATUS and attempt < self.MAX_ATTEMPTS - 1:
+                delay = self._retry_delay(resp, attempt)
+                logger.warning(
+                    "Gemini HTTP %d; retrying in %.1fs (%d/%d)",
+                    resp.status_code, delay, attempt + 2, self.MAX_ATTEMPTS,
+                )
+                time.sleep(delay)
+                continue
+            break
+
+        if resp is None:  # pragma: no cover - loop always produces a resp or raises
+            raise LLMError("Gemini request failed: no response")
 
         if resp.status_code == 429:
-            raise LLMError("Gemini rate limit exceeded (HTTP 429)")
+            raise LLMError(
+                f"Gemini rate limit exceeded (HTTP 429) after {self.MAX_ATTEMPTS} attempts"
+            )
         if resp.status_code in (401, 403):
             raise LLMError("Gemini rejected the API key (HTTP %d)" % resp.status_code)
         if resp.status_code == 404:
