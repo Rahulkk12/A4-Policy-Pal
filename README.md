@@ -10,25 +10,10 @@ Built for the Nexora AI Lab Technical Screening Challenge — Round 1.
 
 ---
 
-## Deploy on Vercel
-
-Import this repository into Vercel with the project root set to the repository
-root. Leave the framework preset on automatic detection and redeploy the
-commit containing `pyproject.toml` and `web_api.py`. The configured entry point
-is `web_api:app`.
-
-The Vercel interface searches the committed corpus using BM25 and returns
-extractive answers with source and page citations. The full Streamlit
-interface, including hybrid retrieval and evaluation pages, remains available
-locally or on a host that supports a persistent Streamlit server.
-
-To run the Vercel interface locally, install `requirements.txt` and run
-`python -m uvicorn web_api:app --reload`.
-
 ## Quick start
 
 ```bash
-python -m pip install -r requirements-streamlit.txt
+python -m pip install -r requirements.txt
 python -m scripts.setup_data
 streamlit run app.py
 ```

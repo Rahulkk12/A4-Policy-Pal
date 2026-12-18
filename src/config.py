@@ -32,9 +32,8 @@ INDEX_PATH = PROCESSED_DIR / "index.npz"
 ANNOTATIONS_PATH = RESULTS_DIR / "annotations.jsonl"
 ALL_DOCUMENTS = "__all__"
 
-if not os.getenv("VERCEL"):
-    for _p in (RAW_DIR, PROCESSED_DIR, RESULTS_DIR, ARTIFACTS_DIR):
-        _p.mkdir(parents=True, exist_ok=True)
+for _p in (RAW_DIR, PROCESSED_DIR, RESULTS_DIR, ARTIFACTS_DIR):
+    _p.mkdir(parents=True, exist_ok=True)
 
 
 # --------------------------------------------------------------------------
