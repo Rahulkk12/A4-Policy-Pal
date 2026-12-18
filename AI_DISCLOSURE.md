@@ -28,8 +28,11 @@ you read the results.
 
 ## What the AI did
 
-- Downloaded and verified the five official PDFs; recorded SHA-256 checksums,
-  page counts and official URLs in `data/manifest.json`.
+- Downloaded and verified the five official-source PDFs; recorded their
+  SHA-256 checksums, page counts and official URLs in `data/manifest.json`.
+- Indexed 13 additional PDFs supplied locally. Their original source URLs and
+  current-version status were not independently verified. The scanned SEBI
+  compilation is excluded because OCR is not configured.
 - Wrote the ingestion pipeline (text extraction, `find_tables` extraction with
   continuation-row merging, header/TOC detection, section detection, chunking),
   the retrieval stack, the generation and citation-verification stack, the
@@ -86,8 +89,8 @@ you read the results.
    once at the end, 0.739 accuracy) is the honest generalisation estimate —
    and even it was authored by the same AI, so caveat 1 still applies.
 3. **The test suite proves the code behaves as written, not that it is
-   correct.** 107 tests pass, including an end-to-end check that a question about
-   another document is refused. They were written by the same AI that wrote the
+   correct.** Tests include document-isolation checks and source-grounded
+   answer regressions. They were written by the same AI that wrote the
    implementation.
 4. **Commit history is single-session.** Everything was committed on
    15 Dec 2026 in one session. Nothing was backdated to look like multi-day work.
@@ -95,7 +98,7 @@ you read the results.
 ## Reproduce it yourself
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m scripts.setup_data
 python -m pytest tests -q
 python -m src.evaluation.run_evaluation

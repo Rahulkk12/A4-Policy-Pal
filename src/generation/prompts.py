@@ -71,6 +71,10 @@ def build_evidence_block(evidence: Sequence, max_chars: int = 1600) -> List[str]
             f"[{ev.source_id}] document={chunk['document_id']} "
             f"page={chunk['page_number']} type={chunk['content_type']}"
         )
+        from src import config
+        spec = config.DOC_BY_ID.get(chunk["document_id"])
+        if spec:
+            header += f" title={spec.title} version={spec.version_label}"
         if chunk.get("section"):
             header += f" section={chunk['section']}"
         if chunk.get("clause"):

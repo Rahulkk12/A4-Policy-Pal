@@ -1,0 +1,53 @@
+{
+  "hybrid": {
+    "count": 23,
+    "hit3": 1.0,
+    "hit5": 1.0,
+    "mrr": 0.9313725490196079,
+    "accuracy": 0.7391304347826086,
+    "answerable_accuracy": 0.6470588235294118,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.11764705882352941,
+    "citation_accuracy": 0.4888888888888889,
+    "citation_coverage": 0.9333333333333333,
+    "answered_rate": 0.8823529411764706,
+    "by_type": {
+      "text": {
+        "count": 8,
+        "accuracy": 0.75,
+        "refusal_rate": 0.25,
+        "hit3": 1.0,
+        "hit5": 1.0
+      },
+      "table": {
+        "count": 9,
+        "accuracy": 0.5555555555555556,
+        "refusal_rate": 0.0,
+        "hit3": 1.0,
+        "hit5": 1.0
+      },
+      "unanswerable": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      },
+      "exception": {
+        "count": 3,
+        "accuracy": 1.0,
+        "refusal_rate": 1.0,
+        "hit3": null,
+        "hit5": null
+      }
+    },
+    "variant": "hybrid",
+    "chunk_method": "structured",
+    "generation_mode": "extractive",
+    "generation_modes": {
+      "extractive": 15,
+      "refusal": 8
+    },
+    "wall_time_s": 1.1
+  }
+}

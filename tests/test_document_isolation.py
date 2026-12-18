@@ -1,8 +1,8 @@
 """Document isolation: evidence must never cross PDF boundaries.
 
 This is the most dangerous failure mode of a multi-document RAG system - the
-user selects the RBI KYC directions and gets an answer sourced from a SEBI
-circular.  Every retrieval mode is tested against all five documents.
+    user selects one document and gets an answer sourced from another. Every
+    retrieval mode is tested against every indexed document.
 """
 
 from __future__ import annotations
@@ -26,6 +26,19 @@ DOC_SPECIFIC_QUERIES = {
     "rbi_cards": "co-branding arrangements credit card issuance",
     "sebi_ia": "investment adviser registration obligations",
     "sebi_lodr": "listed entity corporate governance disclosure",
+    "cgst_act_2017": "taxable person input tax credit supply goods services",
+    "cgst_rules_2017_part_a": "registration taxable person GST application",
+    "cgst_rules_2017_part_b": "authorised signatory bank account proof registration",
+    "code_on_social_security_2020": "provident fund employee employer social security",
+    "companies_incorporation_rules_2014": "company incorporation memorandum articles association",
+    "passports_act_1967": "passport issue passport authority impound revoke",
+    "sebi_master_circular_mutual_funds_2026": "mutual fund scheme investment portfolio",
+    "sebi_master_circular_stock_brokers_2025": "stock broker client funds securities",
+    "sebi_mutual_fund_regulations_1996": "mutual funds trustees asset management company",
+    "sebi_stock_broker_client_rights_obligations": "rights obligations stock broker client account",
+    "sebi_stock_brokers_regulations_1992": "stock broker registration certificate",
+    "sebi_stock_brokers_sub_brokers_regulations_1992": "sub-broker registration certificate",
+    "sebi_stock_brokers_regulations_2026": "stock broker clearing member registration",
 }
 
 

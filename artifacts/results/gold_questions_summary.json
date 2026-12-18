@@ -4,9 +4,9 @@
     "hit3": 0.90625,
     "hit5": 0.90625,
     "mrr": 0.8510551948051948,
-    "accuracy": 1.0,
+    "accuracy": 0.9772727272727273,
     "answerable_accuracy": 1.0,
-    "correct_refusal_rate": 1.0,
+    "correct_refusal_rate": 0.9166666666666666,
     "false_refusal_rate": 0.0,
     "citation_accuracy": 0.5416666666666666,
     "citation_coverage": 0.96875,
@@ -28,8 +28,8 @@
       },
       "unanswerable": {
         "count": 7,
-        "accuracy": 1.0,
-        "refusal_rate": 1.0,
+        "accuracy": 0.8571428571428571,
+        "refusal_rate": 0.8571428571428571,
         "hit3": null,
         "hit5": null
       },
@@ -45,19 +45,19 @@
     "chunk_method": "structured",
     "generation_mode": "extractive",
     "generation_modes": {
-      "extractive": 32,
-      "refusal": 12
+      "extractive": 33,
+      "refusal": 11
     },
-    "wall_time_s": 13.1
+    "wall_time_s": 12.4
   },
   "bm25": {
     "count": 44,
     "hit3": 0.90625,
     "hit5": 0.9375,
     "mrr": 0.9178571428571428,
-    "accuracy": 0.75,
+    "accuracy": 0.7272727272727273,
     "answerable_accuracy": 0.65625,
-    "correct_refusal_rate": 1.0,
+    "correct_refusal_rate": 0.9166666666666666,
     "false_refusal_rate": 0.09375,
     "citation_accuracy": 0.4597701149425287,
     "citation_coverage": 0.8620689655172413,
@@ -79,8 +79,8 @@
       },
       "unanswerable": {
         "count": 7,
-        "accuracy": 1.0,
-        "refusal_rate": 1.0,
+        "accuracy": 0.8571428571428571,
+        "refusal_rate": 0.8571428571428571,
         "hit3": null,
         "hit5": null
       },
@@ -96,8 +96,8 @@
     "chunk_method": "baseline",
     "generation_mode": "extractive",
     "generation_modes": {
-      "extractive": 29,
-      "refusal": 15
+      "extractive": 30,
+      "refusal": 14
     },
     "wall_time_s": 0.3
   },
@@ -150,6 +150,6 @@
       "extractive": 24,
       "refusal": 20
     },
-    "wall_time_s": 6.3
+    "wall_time_s": 5.6
   }
 }

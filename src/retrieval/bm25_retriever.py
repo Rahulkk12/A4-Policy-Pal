@@ -38,12 +38,15 @@ class BM25Retriever:
         self._n_docs: Dict[str, int] = {}
         self._corpus_df: Counter = Counter()
         self._corpus_parts: set = set()
+        self._all_chunks: List[Dict] = []
+        self._all_index: Optional[BM25Okapi] = None
         if chunks is not None:
             self.build(chunks)
 
     # ------------------------------------------------------------------
     def build(self, chunks: Sequence[Dict]) -> "BM25Retriever":
         for c in chunks:
+            self._all_chunks.append(c)
             self._by_doc.setdefault(c["document_id"], []).append(c)
         for doc_id, doc_chunks in self._by_doc.items():
             tokenized = [tokenize(c["text"]) for c in doc_chunks]
@@ -78,6 +81,8 @@ class BM25Retriever:
         return sorted(self._by_doc)
 
     def chunks_for(self, document_id: str) -> List[Dict]:
+        if document_id == config.ALL_DOCUMENTS:
+            return self._all_chunks
         return self._by_doc.get(document_id, [])
 
     def idf(self, token: str, document_id: str) -> float:
@@ -87,6 +92,10 @@ class BM25Retriever:
         terms (``benami``, ``withdrawals``) far above ubiquitous ones
         (``account``, ``bank``).
         """
+        if document_id == config.ALL_DOCUMENTS:
+            n = len(self._all_chunks)
+            df = int(self._corpus_df.get(token, 0))
+            return math.log(1.0 + (n - df + 0.5) / (df + 0.5)) if n else 1.0
         n = self._n_docs.get(document_id)
         if not n:
             return 1.0
@@ -94,7 +103,7 @@ class BM25Retriever:
         return math.log(1.0 + (n - df + 0.5) / (df + 0.5))
 
     def in_corpus(self, token: str) -> bool:
-        """True if ``token`` occurs in *any* of the five frozen PDFs.
+        """True if ``token`` occurs in any indexed source document.
 
         Powers the corpus-grounding check of the evidence gate: a content
         term that appears nowhere in the corpus (``repo``, ``nifty``,
@@ -131,7 +140,15 @@ class BM25Retriever:
         top_k: int = config.TOP_K,
     ) -> List[Dict]:
         """Return ``[{chunk, score, rank}, ...]`` restricted to one document."""
-        index = self._index.get(document_id)
+        if document_id == config.ALL_DOCUMENTS:
+            if self._all_index is None and self._all_chunks:
+                self._all_index = BM25Okapi([tokenize(c["text"]) for c in self._all_chunks],
+                                            k1=self.k1, b=self.b)
+            index = self._all_index
+            chunks = self._all_chunks
+        else:
+            index = self._index.get(document_id)
+            chunks = self._by_doc.get(document_id, [])
         if index is None:
             return []
         tokens = tokenize(query)
@@ -145,7 +162,7 @@ class BM25Retriever:
                 break
             out.append(
                 {
-                    "chunk": self._by_doc[document_id][i],
+                    "chunk": chunks[i],
                     "score": float(scores[i]),
                     "rank": rank,
                 }

@@ -45,10 +45,18 @@ def _provenance(doc: dict, spec) -> None:
         )
     with right:
         st.markdown(
-            f"**Landing page**  \n{doc.get('official_landing_page', spec.landing_page)}"
+            "**Landing page**  \n"
+            + (
+                doc.get("official_landing_page")
+                or "Not supplied for this local PDF"
+            )
         )
         st.markdown(
-            f"**Direct PDF**  \n{doc.get('direct_pdf_url', spec.direct_pdf_url)}"
+            "**Direct PDF**  \n"
+            + (
+                doc.get("direct_pdf_url")
+                or "Not supplied for this local PDF"
+            )
         )
         st.markdown(f"**Downloaded**  \n{doc.get('download_timestamp', '—')}")
         st.markdown(f"**PDF pages**  \n{doc.get('pdf_page_count', '—')}")

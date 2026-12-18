@@ -48,7 +48,7 @@
       "extractive": 8,
       "refusal": 4
     },
-    "wall_time_s": 11.8
+    "wall_time_s": 13.2
   },
   "bm25": {
     "count": 12,
@@ -150,6 +150,6 @@
       "extractive": 5,
       "refusal": 7
     },
-    "wall_time_s": 5.0
+    "wall_time_s": 5.1
   }
 }

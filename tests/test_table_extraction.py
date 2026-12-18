@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -48,11 +49,14 @@ def test_every_table_has_headers_and_rows() -> None:
 
 
 def test_table_page_numbers_are_physical_pdf_pages() -> None:
-    limits = {d.document_id: None for d in config.DOCUMENTS}
+    manifest = json.loads(config.MANIFEST_PATH.read_text(encoding="utf-8"))
+    page_limits = {
+        d["document_id"]: d["pdf_page_count"] for d in manifest["documents"]
+    }
     for t in TABLES:
         assert t["pages"], t["table_id"]
         assert all(isinstance(p, int) and p >= 1 for p in t["pages"])
-        assert all(p <= 400 for p in t["pages"])
+        assert all(p <= page_limits[t["document_id"]] for p in t["pages"])
 
 
 def test_continuation_tables_are_merged() -> None:
@@ -89,9 +93,13 @@ def test_table_chunks_repeat_headers() -> None:
 def test_no_table_row_is_split_from_its_cells() -> None:
     for c in (c for c in CHUNKS if c["content_type"] == "table"):
         rows = [
-            ln for ln in c["text"].split("\n") if ln.startswith("|") and "---" not in ln
+            ln
+            for ln in c["text"].split("\n")
+            if ln.startswith("|")
+            and not re.fullmatch(r"\|[\s:|-]+\|", ln)
         ]
-        # header row + at least one data row
-        assert len(rows) >= 2, f"{c['chunk_id']} contains no complete rows"
+        # A chunk may hold one data row; the repeated header is also stored in
+        # the preceding ``Table headers:`` field, not necessarily as a row.
+        assert rows, f"{c['chunk_id']} contains no complete rows"
         for ln in rows:
             assert ln.count("|") >= 3, f"{c['chunk_id']} has a truncated row: {ln!r}"

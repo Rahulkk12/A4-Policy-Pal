@@ -46,9 +46,13 @@ def test_manifest_records_all_documents() -> None:
     assert ids == {d.document_id for d in config.DOCUMENTS}
     for entry in manifest["documents"]:
         assert entry["sha256_checksum"] and len(entry["sha256_checksum"]) == 64
-        assert entry["direct_pdf_url"].lower().endswith(".pdf")
-        assert entry["official_landing_page"].startswith("https://")
         assert entry["pdf_page_count"] >= 5
+        if config.DOC_BY_ID[entry["document_id"]].direct_pdf_url:
+            assert entry["direct_pdf_url"].lower().endswith(".pdf")
+            assert entry["official_landing_page"].startswith("https://")
+        else:
+            assert entry["version_status"] == "uploaded-local-unverified"
+            assert not entry["direct_pdf_url"]
 
 
 def test_blocks_file_has_page_metadata() -> None:
@@ -68,7 +72,7 @@ def test_blocks_file_has_page_metadata() -> None:
     for b in blocks:
         per_doc.setdefault(b["document_id"], []).append(len(b["text"]))
     for doc_id, sizes in per_doc.items():
-        assert sum(sizes) > 20000, f"{doc_id} produced almost no text"
+        assert sum(sizes) > 1000, f"{doc_id} produced almost no text"
 
 
 def test_toc_lines_are_not_headings() -> None:

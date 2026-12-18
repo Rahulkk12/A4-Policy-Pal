@@ -132,11 +132,12 @@ class DenseRetriever:
         document_id: str,
         top_k: int = config.TOP_K,
     ) -> List[Dict]:
-        if self.matrix is None or document_id not in self._by_doc_index:
+        if self.matrix is None or (document_id != config.ALL_DOCUMENTS and document_id not in self._by_doc_index):
             return []
         if not (query or "").strip():
             return []
-        idxs = self._by_doc_index[document_id]
+        idxs = (np.arange(len(self.chunks), dtype=np.int64) if document_id == config.ALL_DOCUMENTS
+                else self._by_doc_index[document_id])
         if idxs.size == 0:
             return []
         q = self.model.encode(

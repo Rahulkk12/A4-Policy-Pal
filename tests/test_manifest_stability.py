@@ -55,3 +55,13 @@ def test_changed_content_refreshes_generated_at(tmp_path, monkeypatch):
     assert rebuilt["generated_at"] != OLD, (
         "content changes must be recorded with a fresh generated_at"
     )
+
+
+def test_local_documents_are_not_claimed_as_current_downloads(tmp_path, monkeypatch):
+    manifest = _build(tmp_path, monkeypatch)
+    local_document = next(
+        document
+        for document in manifest["documents"]
+        if not config.DOC_BY_ID[document["document_id"]].direct_pdf_url
+    )
+    assert local_document["version_status"] == "uploaded-local-unverified"

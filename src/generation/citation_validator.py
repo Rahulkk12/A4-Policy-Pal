@@ -192,7 +192,7 @@ def validate_citations(
                 table_id=chunk.get("table_id"),
                 printed_page_label=printed_label,
                 document_title=document_title or _title_for(chunk),
-                document_version=document_version,
+                document_version=document_version or _version_for(chunk),
                 support_score=support_score(cit.quote, payload.answer),
             )
         )
@@ -204,3 +204,10 @@ def _title_for(chunk: Dict) -> str:
 
     spec = config.DOC_BY_ID.get(chunk.get("document_id", ""))
     return spec.title if spec else ""
+
+
+def _version_for(chunk: Dict) -> str:
+    from src import config
+
+    spec = config.DOC_BY_ID.get(chunk.get("document_id", ""))
+    return spec.version_label if spec else ""

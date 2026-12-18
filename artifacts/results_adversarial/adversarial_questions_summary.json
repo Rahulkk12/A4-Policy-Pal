@@ -1,23 +1,23 @@
 {
   "hybrid": {
     "count": 12,
-    "hit3": 0.875,
-    "hit5": 0.875,
-    "mrr": 0.875,
-    "accuracy": 0.75,
-    "answerable_accuracy": 0.625,
+    "hit3": 1.0,
+    "hit5": 1.0,
+    "mrr": 0.9166666666666666,
+    "accuracy": 0.8333333333333334,
+    "answerable_accuracy": 0.75,
     "correct_refusal_rate": 1.0,
-    "false_refusal_rate": 0.25,
-    "citation_accuracy": 0.6666666666666666,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 0.625,
     "citation_coverage": 1.0,
-    "answered_rate": 0.75,
+    "answered_rate": 1.0,
     "by_type": {
       "text": {
         "count": 7,
-        "accuracy": 0.5714285714285714,
-        "refusal_rate": 0.2857142857142857,
-        "hit3": 0.8571428571428571,
-        "hit5": 0.8571428571428571
+        "accuracy": 0.7142857142857143,
+        "refusal_rate": 0.0,
+        "hit3": 1.0,
+        "hit5": 1.0
       },
       "table": {
         "count": 1,
@@ -38,10 +38,10 @@
     "chunk_method": "structured",
     "generation_mode": "extractive",
     "generation_modes": {
-      "extractive": 7,
-      "refusal": 5
+      "extractive": 8,
+      "refusal": 4
     },
-    "wall_time_s": 14.7
+    "wall_time_s": 0.2
   },
   "bm25": {
     "count": 12,
@@ -51,15 +51,15 @@
     "accuracy": 0.5833333333333334,
     "answerable_accuracy": 0.5,
     "correct_refusal_rate": 0.75,
-    "false_refusal_rate": 0.375,
-    "citation_accuracy": 0.6,
+    "false_refusal_rate": 0.25,
+    "citation_accuracy": 0.5555555555555555,
     "citation_coverage": 1.0,
-    "answered_rate": 0.625,
+    "answered_rate": 0.75,
     "by_type": {
       "text": {
         "count": 7,
         "accuracy": 0.42857142857142855,
-        "refusal_rate": 0.42857142857142855,
+        "refusal_rate": 0.2857142857142857,
         "hit3": 0.8571428571428571,
         "hit5": 0.8571428571428571
       },
@@ -82,8 +82,8 @@
     "chunk_method": "baseline",
     "generation_mode": "extractive",
     "generation_modes": {
-      "extractive": 8,
-      "refusal": 4
+      "extractive": 9,
+      "refusal": 3
     },
     "wall_time_s": 0.1
   },
@@ -129,6 +129,6 @@
       "extractive": 7,
       "refusal": 5
     },
-    "wall_time_s": 6.5
+    "wall_time_s": 0.2
   }
 }

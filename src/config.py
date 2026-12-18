@@ -30,6 +30,7 @@ BLOCKS_PATH = PROCESSED_DIR / "blocks.jsonl"
 TABLES_PATH = PROCESSED_DIR / "tables.jsonl"
 INDEX_PATH = PROCESSED_DIR / "index.npz"
 ANNOTATIONS_PATH = RESULTS_DIR / "annotations.jsonl"
+ALL_DOCUMENTS = "__all__"
 
 for _p in (RAW_DIR, PROCESSED_DIR, RESULTS_DIR, ARTIFACTS_DIR):
     _p.mkdir(parents=True, exist_ok=True)
@@ -85,8 +86,13 @@ STRUCTURED_CHUNK_MAX = 240
 STRUCTURED_CHUNK_OVERLAP = 30
 TABLE_ROWS_PER_GROUP = 8
 
-TOP_K = 24  # candidates kept per retriever before RRF
+TOP_K = 48  # candidates kept per retriever before RRF
 EVIDENCE_TOP_K = 12  # chunks handed to the generator
+RERANK_ENABLED = True
+RETRIEVAL_RETRY = True
+# Lexical reranking uses the existing corpus statistics and needs no extra model.
+RERANK_LEXICAL_WEIGHT = 0.35
+CLAIM_MIN_COVERAGE = 0.70
 
 # Definitions-section fusion boost.  Chunks whose section heading contains
 # "Definition(s)" get this multiplier on their RRF contribution in hybrid
@@ -251,6 +257,136 @@ DOCUMENTS: List[DocumentSpec] = [
         ),
         publication_date="2026-01-30",
         version_label="Issued January 30, 2026",
+    ),
+    DocumentSpec(
+        document_id="cgst_act_2017",
+        title="The Central Goods and Services Tax Act, 2017",
+        publisher="Government of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Levy and collection of central goods and services tax in India.",
+        publication_date="2017-04-12",
+        version_label="As published in the Gazette",
+    ),
+    DocumentSpec(
+        document_id="cgst_rules_2017_part_a",
+        title="Central Goods and Services Tax Rules, 2017 - Part A (Rules)",
+        publisher="Government of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Central GST rules and procedural requirements.",
+        publication_date="2017-06-19",
+        version_label="As amended",
+    ),
+    DocumentSpec(
+        document_id="cgst_rules_2017_part_b",
+        title="Central Goods and Services Tax Rules, 2017 - Part B (Forms)",
+        publisher="Government of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Prescribed forms for central GST procedures.",
+        publication_date="2017-06-19",
+        version_label="As amended",
+    ),
+    DocumentSpec(
+        document_id="code_on_social_security_2020",
+        title="The Code on Social Security, 2020",
+        publisher="Government of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Social security organisations, benefits and worker protections.",
+        publication_date="2020-09-28",
+        version_label="As on November 21, 2025",
+    ),
+    DocumentSpec(
+        document_id="companies_incorporation_rules_2014",
+        title="Companies (Incorporation) Rules, 2014",
+        publisher="Ministry of Corporate Affairs",
+        landing_page="",
+        direct_pdf_url="",
+        description="Rules for incorporation and registration of companies.",
+        publication_date="2014-03-31",
+        version_label="Notified March 31, 2014",
+    ),
+    DocumentSpec(
+        document_id="passports_act_1967",
+        title="The Passports Act, 1967",
+        publisher="Government of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Issue, refusal, duration and conditions for Indian passports.",
+        publication_date="1967-06-24",
+        version_label="As on August 30, 2026",
+    ),
+    DocumentSpec(
+        document_id="sebi_master_circular_mutual_funds_2026",
+        title="SEBI Master Circular for Mutual Funds",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Consolidated mutual-fund circulars, obligations and procedures.",
+        publication_date="2026-03-20",
+        version_label="As on March 20, 2026",
+    ),
+    DocumentSpec(
+        document_id="sebi_master_circular_stock_brokers_2025",
+        title="SEBI Master Circular for Stock Brokers",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Consolidated stock-broker circulars and member obligations.",
+        publication_date="2025-06-17",
+        version_label="Issued June 17, 2025",
+    ),
+    DocumentSpec(
+        document_id="sebi_mutual_fund_regulations_1996",
+        title="SEBI (Mutual Funds) Regulations, 1996",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Registration and regulation of mutual funds and their trustees.",
+        publication_date="1996-12-09",
+        version_label="Compiled regulation",
+    ),
+    DocumentSpec(
+        document_id="sebi_stock_broker_client_rights_obligations",
+        title="Rights and Obligations of Stock Brokers, Sub-Brokers and Clients",
+        publisher="SEBI and Recognized Stock Exchanges",
+        landing_page="",
+        direct_pdf_url="",
+        description="Client, sub-broker and stock-broker rights and obligations.",
+        publication_date="",
+        version_label="SEBI/Exchange prescribed document",
+    ),
+    DocumentSpec(
+        document_id="sebi_stock_brokers_regulations_1992",
+        title="SEBI (Stock-Brokers) Regulations, 1992",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Registration, obligations and inspection of stock brokers.",
+        publication_date="1992-08-20",
+        version_label="Compiled regulation",
+    ),
+    DocumentSpec(
+        document_id="sebi_stock_brokers_sub_brokers_regulations_1992",
+        title="SEBI (Stock-Brokers and Sub-Brokers) Regulations, 1992",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Registration and conduct requirements for stock brokers and sub-brokers.",
+        publication_date="1992-08-23",
+        version_label="Compiled regulation",
+    ),
+    DocumentSpec(
+        document_id="sebi_stock_brokers_regulations_2026",
+        title="SEBI (Stock Broker) Regulations, 2026",
+        publisher="Securities and Exchange Board of India",
+        landing_page="",
+        direct_pdf_url="",
+        description="Regulatory requirements for stock brokers and clearing members.",
+        publication_date="2026-01-07",
+        version_label="Issued January 7, 2026",
     ),
 ]
 

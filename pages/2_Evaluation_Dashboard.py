@@ -7,6 +7,7 @@ Every number on this page comes from ``artifacts/results/`` produced by
 from __future__ import annotations
 
 import sys
+import json
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -60,6 +61,27 @@ def _missing() -> None:
         "writes JSON/JSONL into `artifacts/results/`."
     )
     st.stop()
+
+
+def _retrieval_comparison() -> None:
+    """Show the separately recorded retrieval experiment alongside prior results."""
+    st.subheader("Current hybrid retrieval")
+    split = st.selectbox("Evaluation set", ["dev", "gold", "holdout", "adversarial"])
+    root = config.ARTIFACTS_DIR
+    current = root / f"results_retrieval_{split}" / f"{split}_questions_summary.json"
+    previous = root / ("results" if split == "gold" else f"results_{split}") / f"{split}_questions_summary.json"
+    if not current.exists() or not previous.exists():
+        st.info("Run the retrieval evaluation to populate this comparison.")
+        return
+    with current.open(encoding="utf-8") as fh:
+        after = json.load(fh)["hybrid"]
+    with previous.open(encoding="utf-8") as fh:
+        before = json.load(fh)["hybrid"]
+    st.dataframe(pd.DataFrame([
+        {"Metric": label, "Previous": round(before[key], 3), "Current": round(after[key], 3)}
+        for label, key in METRIC_ROWS if key in before and key in after
+    ]), hide_index=True, width="stretch")
+    st.caption("Recorded extractive evaluations. Claim checks for generated answers are not measured by these runs.")
 
 
 def _overall_chart(summaries: dict) -> None:
@@ -242,6 +264,9 @@ def main() -> None:
         "`python -m src.evaluation.run_evaluation`.",
     )
 
+    _retrieval_comparison()
+    st.divider()
+    st.subheader("Earlier three-system comparison")
     summary = load_results_summary()
     if not summary:
         _missing()

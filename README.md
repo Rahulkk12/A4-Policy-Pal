@@ -1,9 +1,10 @@
 # Policy Pal
 
-An AI question-answering system over **five official Indian financial-regulator
-PDFs**. Ask a question about one document; Policy Pal retrieves the relevant
-passages, answers using only those passages, cites the page each sentence came
-from, and **refuses** when the document does not contain the answer.
+An AI question-answering system over **18 searchable Indian laws and
+regulatory PDFs**. Ask a question about one document; Policy Pal retrieves the
+relevant passages, answers using only those passages, cites the page each
+sentence came from, and **refuses** when the document does not contain the
+answer.
 
 Built for the Nexora AI Lab Technical Screening Challenge — Round 1.
 
@@ -21,11 +22,12 @@ streamlit run app.py
 > `pip install --user`), use `python -m streamlit run app.py` instead —
 > identical behaviour.
 
-`setup_data` downloads the five PDFs, verifies their SHA-256 checksums and page
-counts against `data/manifest.json`, extracts text and tables, chunks the
-corpus and builds both dense indexes. The processed corpus is also committed,
-so the app runs immediately after a clone; re-run setup only if you want to
-rebuild from the raw PDFs.
+The processed corpus and both dense indexes are committed, so the app runs
+immediately after a clone. `python -m scripts.setup_data` downloads and
+verifies the five sources with official URLs, then expects the 13 additional
+locally supplied PDFs in `data/raw/` under the filenames listed below. Raw PDFs
+are gitignored. If any are missing, setup stops with an explicit error rather
+than silently creating an incomplete index.
 
 **Optional LLM key** — without one the app uses the extractive fallback (the
 mode every README number was measured in). To enable generation, put your key
@@ -43,7 +45,8 @@ alternative needs no key at all.
 **Tests**
 
 ```bash
-python -m pytest tests -q        # 107 passed
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
 ```
 
 ---
@@ -52,7 +55,7 @@ python -m pytest tests -q        # 107 passed
 
 | Screen | What it does |
 |---|---|
-| **Ask Policy Pal** | Question answering with verified page citations, evidence list and live evidence-gate diagnostics |
+| **Ask Policy Pal** | Question answering with verified page citations, downloadable highlighted source pages, evidence list and live evidence-gate diagnostics |
 | **Document Explorer** | Provenance per PDF: official URL, SHA-256, page count, version, detected outline, extracted tables, chunk browser |
 | **Evaluation Dashboard** | Measured comparison of the three systems, accuracy by question type, per-question drill-down |
 | **Model Card & Limitations** | Intended use, method, measured results and an honest *What failed* list |
@@ -79,6 +82,34 @@ frozen in `data/manifest.json`.
 **Totals:** 688 pages · 11,490 text blocks · 202 tables · 2,039 structure-aware
 chunks · 1,504 baseline chunks. All pages were text-native; no OCR was needed.
 
+The following 13 additional PDFs were supplied locally and are indexed as
+separate documents. Titles and metadata were read from the PDFs; the original
+download URLs were not supplied, so their provenance and currentness are not
+independently verified. The manifest marks these entries
+`uploaded-local-unverified`.
+
+| Document ID | PDF title | Pages |
+|---|---|---:|
+| `cgst_act_2017` | Central Goods and Services Tax Act, 2017 | 103 |
+| `cgst_rules_2017_part_a` | Central Goods and Services Tax Rules, 2017 - Part A (Rules) | 167 |
+| `cgst_rules_2017_part_b` | Central Goods and Services Tax Rules, 2017 - Part B (Forms) | 453 |
+| `code_on_social_security_2020` | Code on Social Security, 2020 | 113 |
+| `companies_incorporation_rules_2014` | Companies (Incorporation) Rules, 2014 | 109 |
+| `passports_act_1967` | Passports Act, 1967 | 13 |
+| `sebi_master_circular_mutual_funds_2026` | SEBI Master Circular for Mutual Funds (20 Mar 2026) | 748 |
+| `sebi_master_circular_stock_brokers_2025` | SEBI Master Circular for Stock Brokers (17 Jun 2025) | 400 |
+| `sebi_mutual_fund_regulations_1996` | SEBI (Mutual Funds) Regulations, 1996 | 162 |
+| `sebi_stock_broker_client_rights_obligations` | Rights and Obligations of Stock Brokers, Sub-Brokers and Clients | 6 |
+| `sebi_stock_brokers_regulations_1992` | SEBI (Stock-Brokers) Regulations, 1992 | 55 |
+| `sebi_stock_brokers_sub_brokers_regulations_1992` | SEBI (Stock-Brokers and Sub-Brokers) Regulations, 1992 | 45 |
+| `sebi_stock_brokers_regulations_2026` | SEBI (Stock Broker) Regulations, 2026 | 50 |
+
+`sebi_regulations_compilation_scanned_ocr_required.pdf` is an image-only
+three-page file and is excluded from the searchable corpus because OCR is not
+configured. It must not be treated as an indexed source. The earlier evaluation
+sets cover the original five PDFs only; no accuracy claim below applies to the
+13 added PDFs until a separate gold set is authored and evaluated for them.
+
 ---
 
 ## How it works
@@ -86,11 +117,11 @@ chunks · 1,504 baseline chunks. All pages were text-native; no OCR was needed.
 ```
 PDF ──► PyMuPDF page text + find_tables ──► header/footer & TOC cleaning
      ──► section detection ──► structure-aware chunking (tables kept whole)
-     ──► per-document BM25 index + all-MiniLM-L6-v2 embeddings
+     ──► BM25 indexes + all-MiniLM-L6-v2 embeddings
                                                           │
-question ──► document-scoped retrieval ──► RRF fusion ──► evidence gate
+question ──► selected or all-document retrieval ──► RRF fusion ──► reranking ──► evidence gate
          ──► LLM generation  (or extractive fallback)
-         ──► strict output parse ──► citation verification ──► answer | refusal
+         ──► strict output parse ──► citation and claim checks ──► answer | refusal
 ```
 
 - **Ingestion** — PyMuPDF `find_tables` with continuation rows merged across
@@ -101,11 +132,19 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
   answer's text.
 - **Chunking** — the final system chunks by detected section and keeps table
   rows whole. Both baselines use fixed-size 200-token chunks with 35-token
-  overlap, so the comparison isolates *retrieval + chunking*, not generation.
-- **Retrieval** — per-document BM25 (`rank-bm25`) and
+  overlap. The `scripts.compare_chunking` experiment uses the same BM25
+  retriever and page-aware scoring for both strategies, isolating chunking
+  rather than changing the retriever and chunker at once.
+- **Retrieval** — BM25 (`rank-bm25`) and
   `sentence-transformers/all-MiniLM-L6-v2` cosine, fused with Reciprocal Rank
-  Fusion (k=60). Per-document indexes make isolation **structural**: chunks from
-  another PDF can never enter the candidate set.
+  Fusion (k=60). Choose **All documents** in the sidebar to search the entire
+  indexed collection. Selecting a specific PDF restricts retrieval to that PDF.
+  Citations identify the source PDF and page. Hybrid retrieval considers
+  48 candidates per retriever and reranks them using query term coverage,
+  proximity, headings and the original fusion rank. The top 12 passages are
+  passed onward. Up to two following chunks can be included when a passage ends
+  mid-clause. A failed gate can retry once with a recognized regulatory phrase
+  rewritten. The diagnostics identify a successful retry.
 - **Evidence gate** — a passage must clear lexical, semantic and
   IDF-weighted term-coverage thresholds (`src/config.py::EVIDENCE_GATE`) before
   generation runs. Thresholds were tuned on the **development set only**.
@@ -125,6 +164,15 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
   page too early (`src/utils/page_map.py` fixes this for both citations and
   Hit@k). An answer whose citations all fail verification is downgraded to
   a refusal rather than shown unverified.
+- **Claim checks** — generated sentences and conditions are compared with verified
+  quotations for term coverage, numbers, negation and modal words. If a claim
+  cannot be matched, the app shows source excerpts. This lexical check can miss
+  changes in meaning and does not establish legal entailment.
+- **Source highlighting** — a citation can generate a one-page PDF with the
+  matched passage highlighted. On a local run the source PDF is read from
+  `data/raw/`; on a hosted deployment, upload the selected PDF when prompted.
+  The uploaded file is used only for that session and the quote must still be
+  found on the cited physical page.
 - **Answer-level subject validation** — a fully cited answer can still answer
   the wrong subject (the reproduced failure quoted SHG and FPI exemptions for
   a question about an *individual's* savings account). Before an answer is
@@ -136,6 +184,23 @@ question ──► document-scoped retrieval ──► RRF fusion ──► evid
 ---
 
 ## Evaluation
+
+### Retrieval improvements
+
+The Evaluation Dashboard shows the recorded hybrid results alongside the earlier
+results. These runs use forced extractive generation, so they measure retrieval
+and citation outcomes without measuring the generated-claim fallback. On the
+12-question development set, Hit@5 rose from 0.875 to 1.000 and MRR from 0.891
+to 0.906. On the 44-question gold set, Hit@5 rose from 0.906 to 0.969 while
+overall accuracy stayed at 0.977. Citation coverage fell from 0.969 to 0.938.
+The holdout and adversarial aggregate metrics were unchanged. The small sets
+limit conclusions about performance on other documents.
+
+The results are stored under `artifacts/results_retrieval_*`. To reproduce one
+split, run `python -m src.evaluation.run_evaluation --variant hybrid --questions
+data/dev_questions.jsonl --out artifacts/results_retrieval_dev`. Replace `dev`
+with the desired split in both paths. The earlier comparison below remains
+available for comparison.
 
 ### Datasets
 

@@ -36,6 +36,19 @@ def build_corpus(download: bool = True, force_download: bool = False) -> Dict:
     if download:
         download_all(force=force_download)
 
+    missing = [
+        f"{spec.document_id}.pdf"
+        for spec in config.DOCUMENTS
+        if not (config.RAW_DIR / f"{spec.document_id}.pdf").exists()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            "Cannot rebuild the complete corpus; missing source PDFs in "
+            f"{config.RAW_DIR}: {', '.join(missing)}. Copy the supplied PDFs "
+            "there using their document_id filenames, or use the committed "
+            "processed corpus without rebuilding."
+        )
+
     counter = TokenCounter()
     logger.info("Token counter exact=%s", counter.is_exact)
 
@@ -47,9 +60,6 @@ def build_corpus(download: bool = True, force_download: bool = False) -> Dict:
 
     for spec in config.DOCUMENTS:
         path = config.RAW_DIR / f"{spec.document_id}.pdf"
-        if not path.exists():
-            logger.error("Missing PDF for %s - run download first", spec.document_id)
-            continue
         t_doc = time.time()
         doc_id = spec.document_id
 

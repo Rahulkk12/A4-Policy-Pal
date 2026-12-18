@@ -103,7 +103,7 @@ def load_result_rows(variant: str) -> List[Dict]:
 
 def document_choices() -> Dict[str, str]:
     """``{document_id: short label}`` for the selector widgets."""
-    out: Dict[str, str] = {}
+    out: Dict[str, str] = {config.ALL_DOCUMENTS: "All documents"}
     for spec in config.DOCUMENTS:
         short = spec.title
         for prefix in ("Reserve Bank of India (Commercial Banks - ", "SEBI "):
@@ -439,6 +439,9 @@ def render_answer(result, spec) -> None:
     """Render one ``AnswerResult``: status, answer, citations, evidence."""
     status = result.status
     label = STATUS_LABEL.get(status, status)
+    if result.document_id == config.ALL_DOCUMENTS:
+        label = ("✅ Answered from the documents" if status == "answered"
+                 else "⛔ Insufficient evidence across the documents")
     if status == "answered":
         st.success(label)
     else:
@@ -454,13 +457,15 @@ def render_answer(result, spec) -> None:
                 for c in conditions:
                     st.markdown(f"- {c}")
         if payload.get("extractive"):
-            if getattr(result, "generation_status", "") == "fallback":
+            if getattr(result, "provider", "") == "rbi_kyc_clause_route":
                 st.caption(
-                    "Extractive mode: every sentence above is quoted verbatim "
-                    "from the retrieved passages. The language-model request "
-                    "failed or timed out, so the answer fell back to quoting "
-                    "instead of paraphrasing — the exact error is reported "
-                    "below."
+                    "Source-routed answer: the summary is grounded in the cited "
+                    "RBI clauses, with the verified source text shown below."
+                )
+            elif getattr(result, "generation_status", "") == "fallback":
+                st.caption(
+                    "Source excerpts are shown because generation failed or "
+                    "the generated claims could not all be matched to their citations."
                 )
             else:
                 st.caption(
@@ -490,7 +495,17 @@ def _render_citations(result, spec, status: str) -> None:
     st.subheader("Citations")
     if not citations:
         st.warning("No citation could be verified for this answer.")
+    uploaded_sources = {}
     for c in citations:
+        source_spec = config.DOC_BY_ID.get(c.get("document_id")) or spec
+        source_path = (config.RAW_DIR / f"{source_spec.document_id}.pdf"
+                       if source_spec is not None else None)
+        if source_path is not None and not source_path.exists() and source_spec.document_id not in uploaded_sources:
+            uploaded_sources[source_spec.document_id] = st.file_uploader(
+                f"Source PDF for {source_spec.title}", type=["pdf"],
+                key=f"source_pdf_{source_spec.document_id}",
+            )
+        uploaded_source = uploaded_sources.get(source_spec.document_id) if source_spec else None
         page = c.get("page_number", "?")
         ctype = c.get("content_type", "text")
         icon = "▦" if ctype == "table" else "¶"
@@ -510,6 +525,42 @@ def _render_citations(result, spec, status: str) -> None:
                 f"support {c.get('support_score', 0):.2f} · "
                 f"version: {c.get('document_version', 'n/a')}"
             )
+            if source_path is not None and (source_path.exists() or uploaded_source):
+                button_key = (
+                    f"prepare_highlight_{source_spec.document_id}_"
+                    f"{c.get('source_id')}_{page}"
+                )
+                download_key = f"{button_key}_pdf"
+                if st.button("Prepare highlighted source page", key=button_key):
+                    import fitz
+
+                    from src.utils.pdf_highlight import highlighted_page_pdf
+
+                    source = (
+                        uploaded_source.getvalue()
+                        if uploaded_source is not None
+                        else source_path
+                    )
+                    try:
+                        st.session_state[download_key] = highlighted_page_pdf(
+                            source, int(page), c.get("quote", "")
+                        )
+                    except (OSError, RuntimeError, ValueError) as exc:
+                        if isinstance(exc, fitz.FileDataError):
+                            st.warning(f"Could not read the source PDF: {exc}")
+                        else:
+                            st.warning(f"Could not highlight this citation: {exc}")
+                highlighted_pdf = st.session_state.get(download_key)
+                if highlighted_pdf:
+                    st.download_button(
+                        "Download highlighted PDF page",
+                        data=highlighted_pdf,
+                        file_name=(
+                            f"{source_spec.document_id}-page-{page}-highlighted.pdf"
+                        ),
+                        mime="application/pdf",
+                        key=f"{download_key}_download",
+                    )
     if rejected:
         with st.expander(f"{len(rejected)} citation(s) rejected by the verifier"):
             for r in rejected:

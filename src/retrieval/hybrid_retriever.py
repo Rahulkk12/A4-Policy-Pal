@@ -1,7 +1,6 @@
 """Hybrid retrieval: BM25 + dense embeddings fused with Reciprocal Rank Fusion.
 
-The pipeline is strictly document-scoped: every candidate chunk comes from the
-single PDF the user selected.
+Search can cover a selected PDF or the entire indexed collection.
 """
 
 from __future__ import annotations
@@ -16,6 +15,8 @@ from src.retrieval.bm25_retriever import BM25Retriever
 from src.retrieval.dense_retriever import DenseRetriever
 from src.retrieval.rrf import rrf_fuse
 from src.retrieval.tokenizer import normalize_text, tokenize
+from src.retrieval.query_rewrite import rewrite_query
+from src.retrieval.reranker import rerank
 
 logger = logging.getLogger(__name__)
 
@@ -202,6 +203,19 @@ class HybridRetriever:
         else:
             evidence = self._hybrid(query, document_id)
         diagnostics = self._diagnostics(query, document_id, evidence, mode)
+        if mode == "hybrid" and config.RETRIEVAL_RETRY and not diagnostics.get("sufficient"):
+            rewritten = rewrite_query(query)
+            if rewritten != query:
+                retry_evidence = self._hybrid(rewritten, document_id)
+                retry_diag = self._diagnostics(rewritten, document_id, retry_evidence, mode)
+                if retry_diag.get("sufficient"):
+                    evidence = retry_evidence
+                    diagnostics = {
+                        **retry_diag,
+                        "retry_used": True,
+                        "retrieval_query": rewritten,
+                        "original_failed_checks": diagnostics.get("failed_checks", []),
+                    }
         return RetrievalResult(
             query=query,
             document_id=document_id,
@@ -245,7 +259,7 @@ class HybridRetriever:
         fused = rrf_fuse(
             ranked,
             k=self.rrf_k,
-            top_n=self.evidence_k,
+            top_n=max(self.evidence_k, self.top_k * 2) if config.RERANK_ENABLED else self.evidence_k,
             weights=self._definition_weights(
                 [h["chunk"] for h in bm25_hits] + [h["chunk"] for h in dense_hits]
             ),
@@ -287,6 +301,11 @@ class HybridRetriever:
                         break
             evidence.append(ev)
 
+        if config.RERANK_ENABLED and self.bm25 is not None:
+            evidence = rerank(
+                content_tokens(query), evidence, lambda t: self.bm25.idf(t, document_id)
+            )
+
         # Definitional re-rank: when the question explicitly asks how the
         # document *defines* a term, the definition sentence wins even if
         # BM25/dense ranked the (long, boilerplate-heavy) chunk low.
@@ -302,7 +321,7 @@ class HybridRetriever:
             # defines the term, look the definition up directly in the
             # document and inject it - a definitional question is a promise
             # that the definition exists in this document.
-            if not any(defines):
+            if not any(defines) and document_id != config.ALL_DOCUMENTS:
                 for chunk in self.bm25.chunks_for(document_id):
                     if defines_term(chunk.get("text", ""), subject):
                         injected = Evidence(
@@ -330,7 +349,50 @@ class HybridRetriever:
                 for i, e in enumerate(evidence):
                     e.fused_rank = i
                     e.source_id = f"S{i+1}"
+        if document_id == config.ALL_DOCUMENTS:
+            counts = {}
+            primary, remaining = [], []
+            for ev in evidence:
+                doc = ev.chunk["document_id"]
+                if counts.get(doc, 0) < max(1, self.evidence_k // 2):
+                    primary.append(ev)
+                    counts[doc] = counts.get(doc, 0) + 1
+                else:
+                    remaining.append(ev)
+            evidence = primary + remaining
+        evidence = evidence[: self.evidence_k]
+        evidence = self._include_continuations(evidence, document_id)
+        for i, ev in enumerate(evidence):
+            ev.fused_rank = i
+            ev.source_id = f"S{i+1}"
         return evidence
+
+    def _include_continuations(self, evidence: List[Evidence], document_id: str) -> List[Evidence]:
+        """Include up to two following chunks when a passage ends mid-clause."""
+        if self.bm25 is None or self.evidence_k < 3:
+            return evidence
+        chunks = self.bm25.chunks_for(document_id)
+        positions = {c["chunk_id"]: i for i, c in enumerate(chunks)}
+        seen = {e.chunk["chunk_id"] for e in evidence}
+        extra = []
+        for ev in evidence[:4]:
+            text = ev.chunk.get("text", "").strip()
+            pos = positions.get(ev.chunk["chunk_id"])
+            if (ev.content_type != "text" or not text or text[-1] in ".!?;"
+                    or pos is None or pos + 1 >= len(chunks)):
+                continue
+            following = chunks[pos + 1]
+            if (following["chunk_id"] in seen or following.get("content_type") != "text"
+                    or following.get("document_id") != ev.chunk.get("document_id")
+                    or following.get("section") != ev.chunk.get("section")
+                    or int(following.get("page_number", 0)) > ev.page_number + 1):
+                continue
+            extra.append(Evidence(chunk=following, fused_rank=0, rrf_score=0.0,
+                                  flags=["continuation"]))
+            seen.add(following["chunk_id"])
+            if len(extra) == 2:
+                break
+        return evidence[: self.evidence_k - len(extra)] + extra if extra else evidence
 
     # ------------------------------------------------------------------
     def _diagnostics(
@@ -381,7 +443,7 @@ class HybridRetriever:
         min_hits = 2 if len(q_tokens) >= 2 else (1 if q_tokens else 0)
         table_evidence = any(e.content_type == "table" for e in window)
 
-        # Corpus grounding: a content term found in none of the five PDFs
+        # Corpus grounding: a content term found in none of the indexed PDFs
         # cannot be discussed by them (``repo``, ``nifty``, ``bitcoin``).
         # Measured on dev: every answerable question is grounded, the
         # off-corpus unanswerables are not; gold shows 0 false refusals.

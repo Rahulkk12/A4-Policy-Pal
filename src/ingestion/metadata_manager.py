@@ -68,7 +68,15 @@ def build_manifest(
             "direct_pdf_url": dl.resolved_pdf_url if dl else spec.direct_pdf_url,
             "original_publication_date": spec.publication_date,
             "latest_revision_date": spec.version_label,
-            "version_status": "frozen" if prev.get("version_status") == "frozen" else "current-at-download",
+            "version_status": (
+                "frozen"
+                if prev.get("version_status") == "frozen"
+                else (
+                    "uploaded-local-unverified"
+                    if not spec.direct_pdf_url
+                    else "current-at-download"
+                )
+            ),
             "download_timestamp": (
                 prev.get("download_timestamp")
                 if dl is None or not dl.downloaded
@@ -96,9 +104,11 @@ def build_manifest(
         "generated_at": _now(),
         "snapshot_date": (existing.get("snapshot_date") or _now()[:10]),
         "notes": (
-            "All documents are official publications downloaded from the "
-            "regulator's own website. Raw PDFs are excluded from Git; only "
-            "this manifest and the processed corpus are committed."
+            "Documents with configured source URLs were downloaded from those "
+            "sources. Additional PDFs were supplied locally; their source URLs "
+            "and current-version status have not been independently verified. "
+            "Raw PDFs are excluded from Git; only this manifest and the "
+            "processed corpus are committed."
         ),
         "documents": documents,
     }

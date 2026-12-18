@@ -1,12 +1,11 @@
-"""Policy Pal — ask a question about one of the five official PDFs.
+"""Policy Pal — ask a question about an indexed regulatory document.
 
 Run with::
 
     streamlit run app.py
 
-The sidebar selects the document (strict isolation: only that PDF can ever
-enter the candidate set) and the retrieval system, so the two baselines and
-the final hybrid system can be compared live on the same question.
+The sidebar selects a document or all documents and the retrieval system.
+Single-document searches stay within the selected PDF.
 """
 
 from __future__ import annotations
@@ -88,7 +87,7 @@ def _hero_stats() -> list:
         with open(config.GOLD_PATH, encoding="utf-8") as fh:
             gold = sum(1 for line in fh if line.strip())
     return [
-        (str(len(docs)), "Official PDFs"),
+        (str(len(docs)), "Indexed PDFs"),
         (f"{pages:,}", "PDF pages"),
         (str(gold), "Gold questions"),
         (str(len(VARIANT_LABELS)), "Systems compared"),
@@ -119,8 +118,7 @@ def main() -> None:
             "Document",
             options=list(choices),
             format_func=lambda k: choices[k],
-            help="Questions are answered only from this PDF. Other documents "
-            "can never enter the candidate set.",
+            help="Choose All documents to search every indexed PDF, or select one PDF.",
         )
         variant = st.selectbox(
             "Retrieval system",
@@ -130,15 +128,16 @@ def main() -> None:
             "system. Generation and citation policy are identical for all three.",
         )
         st.divider()
-        spec = config.DOC_BY_ID[doc_id]
-        st.markdown(f"**{spec.title}**")
-        st.caption(f"{spec.publisher} · {spec.version_label}")
-        st.caption(f"[Official landing page]({spec.landing_page})")
+        spec = config.DOC_BY_ID.get(doc_id)
+        if spec:
+            st.markdown(f"**{spec.title}**")
+            st.caption(f"{spec.publisher} · {spec.version_label}")
+            st.caption(f"[Official landing page]({spec.landing_page})")
+        else:
+            st.caption(f"Searching all {len(config.DOCUMENTS)} indexed PDFs.")
         st.divider()
         st.caption(
-            "Answers are restricted to the selected document. If the document "
-            "does not contain the answer, the system refuses rather than "
-            "guessing."
+            "Select one PDF to limit the search, or All documents to search across the corpus."
         )
 
     hero(
@@ -149,11 +148,9 @@ def main() -> None:
             "Get the <span class=\"pp-accent\">citation.</span>"
         ),
         subtitle=(
-            "Policy Pal answers questions about five official RBI and SEBI PDFs "
-            "— and only from those PDFs. Every sentence in an answer is quoted "
-            "verbatim from a retrieved passage and carries a verified page "
-            "number. If the document does not contain the answer, the system "
-            "refuses instead of guessing."
+            f"Policy Pal answers questions about {len(config.DOCUMENTS)} "
+            "indexed legal and regulatory PDFs. Search one document or all documents "
+            "and review the cited source passages."
         ),
     )
 
@@ -188,7 +185,7 @@ def main() -> None:
     with cols[0]:
         st.button("Ask", on_click=_ask, type="primary", width="stretch")
     with cols[1]:
-        st.caption("Example questions for this document:")
+        st.caption("Example questions:")
         st.selectbox(
             "examples",
             options=[""] + EXAMPLES.get(doc_id, []),

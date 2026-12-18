@@ -25,6 +25,8 @@ def check(ok: bool, message: str) -> None:
 
 
 def main() -> int:
+    problems.clear()
+    notes.clear()
     # 1. raw PDFs -------------------------------------------------------
     for spec in config.DOCUMENTS:
         path = config.RAW_DIR / f"{spec.document_id}.pdf"
@@ -33,7 +35,7 @@ def main() -> int:
             continue
         rep = validate_pdf(path)
         check(rep.valid, f"{spec.document_id}: valid PDF ({rep.errors})")
-        check(rep.page_count >= 5, f"{spec.document_id}: {rep.page_count} pages")
+        check(rep.page_count >= 1, f"{spec.document_id}: {rep.page_count} pages")
         check(
             rep.mean_chars_per_page > 400,
             f"{spec.document_id}: text density {rep.mean_chars_per_page:.0f} chars/page",
@@ -45,9 +47,13 @@ def main() -> int:
         entries = {d["document_id"]: d for d in manifest["documents"]}
         check(
             set(entries) == {d.document_id for d in config.DOCUMENTS},
-            "manifest covers all five documents",
+            "manifest covers exactly the configured searchable documents",
         )
         for doc_id, entry in entries.items():
+            spec = config.DOC_BY_ID.get(doc_id)
+            if spec is None:
+                check(False, f"{doc_id}: manifest entry is not searchable")
+                continue
             path = config.RAW_DIR / f"{doc_id}.pdf"
             if path.exists():
                 actual = sha256_of(path)
@@ -55,10 +61,17 @@ def main() -> int:
                     actual == entry.get("sha256_checksum"),
                     f"{doc_id}: SHA-256 matches manifest",
                 )
-            check(
-                bool(entry.get("direct_pdf_url", "").lower().endswith(".pdf")),
-                f"{doc_id}: direct PDF URL recorded",
-            )
+            if spec.direct_pdf_url:
+                check(
+                    entry.get("direct_pdf_url", "").lower().endswith(".pdf"),
+                    f"{doc_id}: direct PDF URL recorded",
+                )
+            else:
+                check(
+                    entry.get("version_status") == "uploaded-local-unverified"
+                    and not entry.get("direct_pdf_url"),
+                    f"{doc_id}: local source provenance is disclosed",
+                )
     else:
         check(False, "data/manifest.json exists")
 
@@ -70,7 +83,10 @@ def main() -> int:
             chunks = [json.loads(l) for l in fh if l.strip()]
         by_doc = Counter(c["document_id"] for c in chunks)
         check(len(chunks) >= 1500, f"{len(chunks)} structured chunks")
-        check(len(by_doc) == 5, f"chunks present for {len(by_doc)} documents")
+        check(
+            set(by_doc) == {d.document_id for d in config.DOCUMENTS},
+            f"chunks cover exactly the configured documents ({len(by_doc)} found)",
+        )
         tables = [c for c in chunks if c["content_type"] == "table"]
         check(len(tables) >= 100, f"{len(tables)} table chunks")
         check(

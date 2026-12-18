@@ -185,7 +185,8 @@ def download_document(
 def download_all(force: bool = False) -> list[DownloadResult]:
     session = _session()
     results = []
-    for spec in DOCUMENTS:
+    downloadable = [spec for spec in DOCUMENTS if spec.direct_pdf_url]
+    for spec in downloadable:
         res = download_document(spec, session=session, force=force)
         logger.info(
             "%s -> %s (%d bytes, sha256=%s…, downloaded=%s)",

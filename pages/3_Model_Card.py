@@ -107,11 +107,16 @@ def main() -> None:
     st.markdown(
         f"""
 **What Policy Pal is.** A retrieval-augmented question-answering system over
-five official Indian financial-regulator PDFs ({c['pages']:,} pages,
+18 indexed Indian legal and regulatory PDFs ({c['pages']:,} pages,
 {c['blocks']:,} text blocks, {c['tables']} extracted tables,
 {c['structured']:,} structure-aware chunks). It answers only from the
 document the user selects, cites the page it took each sentence from, and
 refuses when the document does not contain the answer.
+
+The five RBI/SEBI sources in the benchmark were downloaded from official
+URLs. Thirteen additional PDFs were supplied locally; their source URLs and
+current-version status have not been independently verified. The reported
+evaluation covers only the original five benchmark documents.
 
 **Intended use.** Exploring and cross-checking published regulation. Not
 legal, investment or compliance advice; the citations are the deliverable,

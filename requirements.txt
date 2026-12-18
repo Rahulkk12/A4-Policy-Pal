@@ -8,6 +8,7 @@ streamlit>=1.36
 plotly>=5.20
 pandas>=2.0
 numpy>=1.26
+pydantic>=2.0,<3
 
 # --- ingestion (official PDFs) ---
 PyMuPDF>=1.24          # fitz: page text + find_tables
@@ -17,5 +18,3 @@ requests>=2.31         # downloader and HTTP LLM providers
 rank-bm25>=0.2.2
 sentence-transformers>=3.0   # pulls in torch, transformers, scikit-learn, scipy
 
-# --- evaluation ---
-pytest>=8.0
