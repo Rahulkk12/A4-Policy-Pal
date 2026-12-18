@@ -1,20 +1,7 @@
-# Policy Pal — install with:
-#   python -m pip install -r requirements.txt
-#
-# Python 3.11+ (uses stdlib tomllib).
-
-# --- application ---
-streamlit>=1.36
-plotly>=5.20
-pandas>=2.0
-numpy>=1.26
-pydantic>=2.0,<3
-
-# --- ingestion (official PDFs) ---
-PyMuPDF>=1.24          # fitz: page text + find_tables
-requests>=2.31         # downloader and HTTP LLM providers
-
-# --- retrieval ---
-rank-bm25>=0.2.2
-sentence-transformers>=3.0   # pulls in torch, transformers, scikit-learn, scipy
-
+# Lightweight Vercel web interface
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+numpy>=1.26,<3
+pydantic>=2,<3
+rank-bm25>=0.2.2,<1
+requests>=2.31,<3
